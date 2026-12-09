@@ -1,0 +1,6 @@
+{
+  "name": "Keycraft",
+  "description": "Dark-mode typing speed and accuracy trainer powered by local Ollama models, with cumulative key-miss heatmaps, ASMR mechanical keypress audio, progress graphs, custom drills, and multi-user profiles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

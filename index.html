@@ -1,0 +1,4086 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZENDERBYTE SpeedTypist</title>
+  <meta name="description" content="ZENDERBYTE SpeedTypist — dark-mode typing speed and accuracy trainer powered by local Ollama models, with cumulative key-miss heatmaps, ASMR mechanical keypress audio, progress graphs, custom drills, and multi-user profiles." />
+  <meta property="og:title" content="ZENDERBYTE SpeedTypist" />
+  <meta property="og:description" content="ZENDERBYTE SpeedTypist — dark-mode typing speed and accuracy trainer powered by local Ollama models, with cumulative key-miss heatmaps, ASMR mechanical keypress audio, progress graphs, custom drills, and multi-user profiles." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #06080D;
+      --bg-surface: rgba(17, 20, 28, 0.72);
+      --bg-elevated: rgba(25, 29, 40, 0.78);
+      --bg-subtle: rgba(34, 40, 54, 0.82);
+      --border-hairline: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --glass-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+      --text-primary: #EDF2FA;
+      --text-secondary: #98A6BD;
+      --text-muted: #64748B;
+      --accent: #3B82F6;
+      --accent-hover: #60A5FA;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --ok: #34D399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --err: #F87171;
+      --err-soft: rgba(248, 113, 113, 0.16);
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(ellipse 75% 48% at 50% -6%, rgba(59, 130, 246, 0.12), transparent 72%),
+        radial-gradient(circle at 85% 88%, rgba(30, 58, 138, 0.12), transparent 55%),
+        radial-gradient(circle at 12% 72%, rgba(51, 65, 85, 0.09), transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      letter-spacing: 0.01em;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* Top Navigation Bar (Strict 3-zone contract) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 10, 16, 0.72);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+
+    .brand-wordmark {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .brand-zender {
+      font-style: italic;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #F8FAFC;
+    }
+
+    .brand-byte {
+      font-style: italic;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #3B82F6;
+    }
+
+    .brand-sub {
+      font-weight: 600;
+      font-size: 0.92rem;
+      letter-spacing: 0.01em;
+      color: #CBD5E1;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      overflow-x: auto;
+    }
+
+    .nav-link {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 6px 2px;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-link.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent);
+    }
+
+    .topbar-action {
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--err);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.2);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Control Toolbar & Cozy Dock */
+    .workspace-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px 20px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+      margin-bottom: 20px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .cozy-audio-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .sound-slider-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sound-slider-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .sound-name-readout {
+      min-width: 118px;
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: rgba(6, 8, 13, 0.65);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+    }
+
+    .seg-btn {
+      padding: 7px 13px;
+      min-height: 34px;
+      border-radius: 6px;
+      font-size: 0.825rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: rgba(59, 130, 246, 0.22);
+      color: #FFFFFF;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slider-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+    }
+
+    /* Typing Stage */
+    .stage-wrapper {
+      position: relative;
+      background: linear-gradient(180deg, rgba(22, 26, 36, 0.72) 0%, rgba(15, 18, 25, 0.78) 100%);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+      padding: 32px 36px;
+      margin-bottom: 18px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+
+    .stage-wrapper.focused {
+      border-color: rgba(59, 130, 246, 0.45);
+      box-shadow: var(--glass-highlight), 0 0 0 1px rgba(59, 130, 246, 0.18), 0 22px 48px rgba(0, 0, 0, 0.48);
+    }
+
+    .stage-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-size: 0.825rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-sep {
+      margin: 0 7px;
+      color: var(--text-muted);
+    }
+
+    .typing-arena {
+      position: relative;
+      font-family: var(--font-mono);
+      font-size: clamp(1.2rem, 1.8vw, 1.44rem);
+      line-height: 1.92;
+      letter-spacing: 0.015em;
+      color: var(--text-muted);
+      user-select: none;
+      word-break: break-word;
+      cursor: text;
+      min-height: 112px;
+    }
+
+    .typing-arena .ch {
+      position: relative;
+      transition: color 60ms linear, background-color 60ms linear;
+      border-radius: 2px;
+    }
+
+    .typing-arena .ch.typed-ok {
+      color: var(--text-primary);
+    }
+
+    .typing-arena .ch.typed-err {
+      color: var(--err);
+      background: var(--err-soft);
+      text-decoration: underline;
+      text-decoration-color: rgba(248, 113, 113, 0.65);
+      text-underline-offset: 4px;
+    }
+
+    .typing-arena .ch.current::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 4px;
+      bottom: 4px;
+      width: 2.5px;
+      background: var(--accent);
+      border-radius: 2px;
+      animation: caretPulse 1s ease-in-out infinite;
+    }
+
+    .typing-arena.cooldown-locked .ch.current::before {
+      opacity: 0.35;
+      animation: none;
+    }
+
+    @keyframes caretPulse {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.2; }
+    }
+
+    .stream-word {
+      display: inline;
+      color: var(--text-secondary);
+      animation: wordReveal 140ms var(--ease-out);
+    }
+
+    @keyframes wordReveal {
+      from { opacity: 0.2; }
+      to { opacity: 1; }
+    }
+
+    /* Hidden capture input for reliable mobile & desktop focus */
+    .hidden-typer {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 1px;
+      height: 1px;
+      top: 0;
+      left: 0;
+    }
+
+    /* Cooldown & Streaming Overlay Banner */
+    .cooldown-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 14, 20, 0.72);
+      backdrop-filter: blur(4px);
+      border-radius: var(--radius-lg);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 10;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .cooldown-overlay.visible {
+      display: flex;
+    }
+
+    .cooldown-number {
+      font-family: var(--font-mono);
+      font-size: 3.4rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cooldown-label {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* Alphabet Coverage Strip (for Pangram mode) */
+    .alphabet-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .alpha-char {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .alpha-char.covered {
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .alpha-char.missing {
+      color: var(--err);
+      background: var(--err-soft);
+    }
+
+    /* Live Metrics Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border-hairline);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--glass-highlight);
+      margin-bottom: 20px;
+    }
+
+    .metric-cell {
+      background: rgba(17, 20, 28, 0.72);
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .metric-value.accent {
+      color: var(--accent-hover);
+    }
+
+    /* Results Summary Panel */
+    .results-panel {
+      display: none;
+      background: var(--bg-surface);
+      backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+      padding: 24px 28px;
+      margin-bottom: 20px;
+    }
+
+    .results-panel.visible {
+      display: block;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      padding: 18px 0;
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      margin: 16px 0;
+    }
+
+    .missed-keys-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .missed-key-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .missed-key-char {
+      font-weight: 700;
+      color: var(--err);
+    }
+
+    /* Visual Keyboard (Both Live & Cumulative Heatmap) */
+    .keyboard-panel {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+      padding: 22px 24px;
+    }
+
+    .keyboard-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .keyboard-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .keyboard-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-bar {
+      width: 96px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #13151A 0%, #1E3A8A 40%, #3B82F6 72%, #DBEAFE 100%);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .kb-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .kb-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .kb-key {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 34px;
+      height: 54px;
+      border-radius: 7px;
+      background: #13151A;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      transition: transform 90ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+      user-select: none;
+    }
+
+    .kb-key.w-15 { flex: 1.45 1 0; }
+    .kb-key.w-175 { flex: 1.75 1 0; }
+    .kb-key.w-225 { flex: 2.25 1 0; }
+    .kb-key.w-space { flex: 6.2 1 0; }
+
+    .kb-key-label {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .kb-key-pct {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.67rem;
+      line-height: 1;
+      color: var(--text-muted);
+    }
+
+    .kb-key.pressed-ok {
+      transform: translateY(2px);
+      background: rgba(52, 211, 153, 0.22) !important;
+      border-color: var(--ok) !important;
+    }
+
+    .kb-key.pressed-err {
+      transform: translateY(2px);
+      background: rgba(248, 113, 113, 0.28) !important;
+      border-color: var(--err) !important;
+    }
+
+    .kb-key.next-target {
+      border-color: rgba(59, 130, 246, 0.65);
+    }
+
+    .kb-key.heatmap-clickable {
+      cursor: pointer;
+    }
+
+    .kb-key.heatmap-clickable:hover {
+      border-color: var(--accent);
+    }
+
+    /* Progress & Analytics View */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      box-shadow: var(--glass-highlight);
+      padding: 18px 20px;
+    }
+
+    .kpi-card-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .kpi-card-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-card-sub {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .surface-box {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 280px;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      display: none;
+      z-index: 20;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    th.num, td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Forms & Inputs */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      transition: border-color 150ms var(--ease-out);
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .textarea {
+      font-family: var(--font-mono);
+      line-height: 1.65;
+      min-height: 200px;
+      resize: vertical;
+    }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Profiles List */
+    .profile-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .profile-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 10, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: rgba(16, 19, 27, 0.9);
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-highlight), 0 24px 64px rgba(0, 0, 0, 0.55);
+      padding: 24px 26px;
+    }
+
+    .upload-dropzone {
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-md);
+      background: rgba(6, 8, 13, 0.45);
+      padding: 14px 16px;
+      text-align: center;
+      transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .upload-dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .sound-file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    .sound-file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-hairline);
+      font-size: 0.82rem;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .inline-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .helper-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    .status-note {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      margin-top: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+    }
+
+    .status-note.ok {
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--ok);
+    }
+
+    .status-note.err {
+      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--err);
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .empty-state p {
+      margin: 0 0 14px;
+    }
+
+    @media (max-width: 960px) {
+      .metrics-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .kpi-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .results-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar-inner {
+        padding: 12px 16px;
+        gap: 14px;
+      }
+      .nav-links {
+        gap: 14px;
+      }
+      .container {
+        padding: 18px 14px 48px;
+      }
+      .stage-wrapper {
+        padding: 18px 16px;
+      }
+      .metrics-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kb-key {
+        min-width: 22px;
+        height: 46px;
+      }
+      .kb-key-label {
+        font-size: 0.7rem;
+      }
+      .kb-key-pct {
+        font-size: 0.58rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar (3 Zones: Brand Wordmark | Nav Links | 1 Primary Settings Action) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#practice" class="brand" id="brandHome" aria-label="ZENDERBYTE SpeedTypist">
+        <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="34" height="34" rx="10" fill="#16171B" stroke="#272930" stroke-width="1.2" />
+          <circle cx="18" cy="18" r="9.5" stroke="#3B82F6" stroke-width="2.6" />
+        </svg>
+        <span class="brand-wordmark">
+          <span><span class="brand-zender">ZENDER</span><span class="brand-byte">BYTE</span></span>
+          <span class="brand-sub">SpeedTypist</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <button type="button" class="nav-link active" data-view="practice">Practice</button>
+        <button type="button" class="nav-link" data-view="progress">Progress &amp; Heatmap</button>
+        <button type="button" class="nav-link" data-view="custom">Custom Text</button>
+        <button type="button" class="nav-link" data-view="profiles">Profiles</button>
+      </nav>
+
+      <div class="topbar-action">
+        <button type="button" class="btn btn-secondary" id="openSettingsBtn">Settings</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== PRACTICE VIEW ==================== -->
+    <section id="view-practice" class="view-panel active" aria-label="Typing Practice">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">Typing Practice Studio</h1>
+          <p class="section-sub" id="practiceSubtitle">Active profile: Default · Press Tab to retry same set, Shift+Tab for a new set</p>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-secondary" id="soundQuickToggle" title="Toggle ASMR keypress sound">ASMR Sound: On</button>
+        </div>
+      </div>
+
+      <!-- Restructured Cozy Glass Dock -->
+      <div class="workspace-toolbar">
+        <div class="toolbar-row">
+          <div class="toolbar-group">
+            <div class="segmented" role="group" aria-label="Sentence Generation Mode">
+              <button type="button" class="seg-btn active" data-mode="pangram">Pangram (A–Z)</button>
+              <button type="button" class="seg-btn" data-mode="weakest">Weakest Letter</button>
+              <button type="button" class="seg-btn" data-mode="standard">Standard AI</button>
+              <button type="button" class="seg-btn" data-mode="custom">Custom</button>
+            </div>
+
+            <label class="slider-control" for="sentenceCountSlider">
+              <span>Sentences:</span>
+              <input type="range" id="sentenceCountSlider" min="1" max="6" step="1" value="2" />
+              <strong class="tabular" id="sentenceCountValue">2</strong>
+            </label>
+          </div>
+
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-ghost" id="drillWeakestBtn">Drill Weakest Letter</button>
+            <button type="button" class="btn btn-ghost" id="restartSameBtn" title="Shortcut: Tab">Restart (Tab)</button>
+            <button type="button" class="btn btn-primary" id="generateNewBtn" title="Shortcut: Shift+Tab">New Sentences (Shift+Tab)</button>
+          </div>
+        </div>
+
+        <div class="cozy-audio-bar">
+          <div class="sound-slider-wrap">
+            <label class="sound-slider-box" for="quickSoundTypeSlider">
+              <span>Typing Sound:</span>
+              <input type="range" id="quickSoundTypeSlider" min="0" max="4" step="1" value="0" />
+              <span class="sound-name-readout" id="quickSoundTypeLabel">Velvet Thock</span>
+            </label>
+
+            <label class="slider-control" for="quickVolumeSlider">
+              <span>Volume:</span>
+              <input type="range" id="quickVolumeSlider" min="0" max="100" step="5" value="75" style="width:92px;" />
+              <strong class="tabular" id="quickVolumeValue">75%</strong>
+            </label>
+          </div>
+
+          <div class="toolbar-group">
+            <span class="helper-text" id="quickCustomCountLabel" style="margin-top:0;">No custom audio files</span>
+            <label class="btn btn-secondary" for="quickSoundFilesInput" style="cursor:pointer;min-height:36px;padding:6px 12px;">
+              Upload Sound Files
+              <input type="file" id="quickSoundFilesInput" accept="audio/*" multiple style="display:none;" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Typing Stage -->
+      <div class="stage-wrapper" id="stageWrapper" tabindex="0">
+        <input type="text" class="hidden-typer" id="hiddenTyper" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typing input field" />
+
+        <div class="stage-meta-row">
+          <div>
+            <span id="stageModeLabel">Mode: Pangram (All 26 Letters)</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span id="stageSourceLabel">Model: Ollama</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="tabular" id="sentenceProgressLabel">Sentence 1 / 2</span>
+          </div>
+          <div id="stagePromptHint">Click here or start typing once countdown finishes</div>
+        </div>
+
+        <div class="typing-arena" id="typingArena" aria-live="polite"></div>
+
+        <div class="alphabet-strip" id="alphabetStrip" aria-label="26-letter alphabet coverage"></div>
+
+        <!-- 3-Second Cooldown / Streaming Overlay -->
+        <div class="cooldown-overlay" id="cooldownOverlay">
+          <div class="cooldown-number" id="cooldownNumber">3</div>
+          <div class="cooldown-label" id="cooldownLabel">Get ready — test begins in 3 seconds</div>
+          <button type="button" class="btn btn-ghost" id="skipCooldownBtn" style="margin-top:6px;">Start Now</button>
+        </div>
+      </div>
+
+      <!-- Live Metrics Strip -->
+      <div class="metrics-strip">
+        <div class="metric-cell">
+          <span class="metric-label">Net WPM</span>
+          <span class="metric-value accent" id="liveWpm">0</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Raw WPM</span>
+          <span class="metric-value" id="liveRawWpm">0</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Accuracy</span>
+          <span class="metric-value" id="liveAcc">100%</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Elapsed</span>
+          <span class="metric-value" id="liveTime">0.0s</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Misses</span>
+          <span class="metric-value" id="liveMisses">0</span>
+        </div>
+      </div>
+
+      <!-- End-of-Test Detailed Results Panel -->
+      <div class="results-panel" id="resultsPanel">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <h2 style="margin:0;font-size:1.2rem;">Session Complete</h2>
+            <p class="section-sub" id="resultSummarySub">Saved to your active profile and cumulative keyboard heatmap.</p>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-ghost" id="resRetryBtn">Retry Same (Tab)</button>
+            <button type="button" class="btn btn-secondary" id="resDrillWeakBtn">Drill Weakest Letter</button>
+            <button type="button" class="btn btn-primary" id="resNewBtn">New Set (Shift+Tab)</button>
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <div>
+            <div class="metric-label">Net Speed</div>
+            <div class="metric-value accent" id="resWpm">0 WPM</div>
+          </div>
+          <div>
+            <div class="metric-label">Raw Speed</div>
+            <div class="metric-value" id="resRawWpm">0 WPM</div>
+          </div>
+          <div>
+            <div class="metric-label">Accuracy</div>
+            <div class="metric-value" id="resAcc">100%</div>
+          </div>
+          <div>
+            <div class="metric-label">Duration &amp; Characters</div>
+            <div class="metric-value" id="resDur">0.0s</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="metric-label">Keys Missed in This Test</div>
+          <div class="missed-keys-list" id="resMissedKeysList"></div>
+        </div>
+      </div>
+
+      <!-- Live On-Screen Keyboard (Current Test Miss % Underneath Each Key) -->
+      <div class="keyboard-panel">
+        <div class="keyboard-head">
+          <h2 class="keyboard-title">Live Keyboard — Current Test Miss Rate</h2>
+          <div class="keyboard-legend">
+            <span>Flashes on press · Percentage below each key shows test misses</span>
+          </div>
+        </div>
+        <div class="kb-rows" id="liveKeyboard"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PROGRESS & HEATMAP VIEW ==================== -->
+    <section id="view-progress" class="view-panel" aria-label="Progress and Cumulative Heatmap">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">Daily Progress &amp; Cumulative Heatmap</h1>
+          <p class="section-sub" id="progressProfileSub">Long-term performance metrics across all saved sessions.</p>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-ghost" id="heatmapDrillWeakBtn">Drill Weakest Letter</button>
+          <button type="button" class="btn btn-secondary" id="exportProfileQuickBtn">Save Profile (.json)</button>
+          <label class="btn btn-secondary" for="importProfileQuickInput" style="cursor:pointer;">
+            Load Profile (.json)
+            <input type="file" id="importProfileQuickInput" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-card-label">Average Speed</div>
+          <div class="kpi-card-val" id="kpiAvgWpm">0 WPM</div>
+          <div class="kpi-card-sub" id="kpiSessionsCount">0 sessions logged</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-label">All-Time Best</div>
+          <div class="kpi-card-val" id="kpiBestWpm">0 WPM</div>
+          <div class="kpi-card-sub" id="kpiBestDate">No tests completed yet</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-label">Average Accuracy</div>
+          <div class="kpi-card-val" id="kpiAvgAcc">0%</div>
+          <div class="kpi-card-sub" id="kpiTotalChars">0 characters typed</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-label">Today's Progress</div>
+          <div class="kpi-card-val" id="kpiTodaySessions">0 tests</div>
+          <div class="kpi-card-sub" id="kpiTodayAvg">Today avg: —</div>
+        </div>
+      </div>
+
+      <!-- Visual Graph: Typing Speed & Accuracy Over Time -->
+      <div class="surface-box">
+        <div class="chart-header">
+          <div>
+            <h2 style="margin:0;font-size:1.05rem;">Typing Speed &amp; Accuracy Over Time</h2>
+            <p class="section-sub" style="margin-top:2px;">Blue line tracks Net WPM · Emerald line tracks Accuracy %</p>
+          </div>
+          <div class="segmented" role="group" aria-label="Chart Range">
+            <button type="button" class="seg-btn active" data-range="recent">Last 20</button>
+            <button type="button" class="seg-btn" data-range="today">Today</button>
+            <button type="button" class="seg-btn" data-range="all">All Time</button>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap" id="progressChartWrap">
+          <svg id="progressChartSvg" width="100%" height="280" style="display:block;overflow:visible;"></svg>
+          <div class="chart-tooltip" id="chartTooltip"></div>
+        </div>
+      </div>
+
+      <!-- Cumulative Struggle Keyboard Heatmap (Persistent across all tests) -->
+      <div class="keyboard-panel" style="margin-bottom:24px;">
+        <div class="keyboard-head">
+          <div>
+            <h2 class="keyboard-title">Cumulative Struggle Keyboard Heatmap (All Sessions)</h2>
+            <p class="section-sub" id="heatmapSelectedInfo" style="margin-top:2px;">Never resets between tests · Colored darkest (0% miss) to brightest (highest miss %)</p>
+          </div>
+          <div class="toolbar-group">
+            <div class="keyboard-legend">
+              <span>0%</span>
+              <div class="legend-bar" aria-hidden="true"></div>
+              <span>Struggled</span>
+            </div>
+            <button type="button" class="btn btn-ghost" id="resetHeatmapBtn">Clear Heatmap</button>
+          </div>
+        </div>
+        <div class="kb-rows" id="cumulativeKeyboard"></div>
+      </div>
+
+      <!-- Top Struggled Keys + Daily Summary -->
+      <div class="split-2">
+        <div class="surface-box" style="margin-bottom:0;">
+          <h2 style="margin:0 0 12px;font-size:1.05rem;">Daily Progress Breakdown</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th class="num">Sessions</th>
+                  <th class="num">Avg WPM</th>
+                  <th class="num">Best WPM</th>
+                  <th class="num">Avg Acc</th>
+                </tr>
+              </thead>
+              <tbody id="dailyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="surface-box" style="margin-bottom:0;">
+          <h2 style="margin:0 0 12px;font-size:1.05rem;">Most Missed Letters</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th class="num">Misses</th>
+                  <th class="num">Attempts</th>
+                  <th class="num">Miss %</th>
+                </tr>
+              </thead>
+              <tbody id="struggleTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Sessions History -->
+      <div class="surface-box" style="margin-top:24px;margin-bottom:0;">
+        <h2 style="margin:0 0 12px;font-size:1.05rem;">Recent Typing Sessions</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Mode</th>
+                <th class="num">Sentences</th>
+                <th class="num">Net WPM</th>
+                <th class="num">Accuracy</th>
+                <th>Top Missed Keys</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CUSTOM SENTENCES VIEW ==================== -->
+    <section id="view-custom" class="view-panel" aria-label="Custom Sentences">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">Custom Sentence Practice</h1>
+          <p class="section-sub">Enter custom sentences separated by new lines to drill specific phrases, code, or vocabulary.</p>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="surface-box" style="margin-bottom:0;">
+          <div class="field">
+            <label for="customTextarea">Custom Sentences (one sentence per line)</label>
+            <textarea id="customTextarea" class="textarea" placeholder="Type or paste one sentence per line..."></textarea>
+            <div class="helper-text" id="customLineCount">0 sentences detected</div>
+          </div>
+
+          <div class="toolbar-group" style="justify-content:space-between;">
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-ghost" id="loadSampleCustomBtn">Load Sample Drills</button>
+              <input type="text" id="customSetNameInput" class="input" placeholder="Set name..." style="width:150px;min-height:40px;padding:7px 10px;" />
+              <button type="button" class="btn btn-secondary" id="saveCustomSetBtn">Save Set</button>
+            </div>
+            <button type="button" class="btn btn-primary" id="practiceCustomBtn">Practice These Sentences</button>
+          </div>
+        </div>
+
+        <div class="surface-box" style="margin-bottom:0;">
+          <h2 style="margin:0 0 12px;font-size:1.05rem;">Saved Custom Sets</h2>
+          <div id="savedCustomSetsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PROFILES VIEW ==================== -->
+    <section id="view-profiles" class="view-panel" aria-label="User Profiles">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">User Profiles</h1>
+          <p class="section-sub">Each profile preserves its own cumulative keyboard heatmap, daily stats, custom drills, and settings.</p>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-secondary" id="exportProfileBtn">Export Active Profile (.json)</button>
+          <label class="btn btn-secondary" for="importProfileInput" style="cursor:pointer;">
+            Import Profile (.json)
+            <input type="file" id="importProfileInput" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="surface-box" style="margin-bottom:0;">
+          <h2 style="margin:0 0 12px;font-size:1.05rem;">Available Profiles</h2>
+          <div id="profilesList"></div>
+        </div>
+
+        <div class="surface-box" style="margin-bottom:0;">
+          <h2 style="margin:0 0 14px;font-size:1.05rem;">Create New Profile</h2>
+          <div class="field">
+            <label for="newProfileNameInput">Profile Name</label>
+            <input type="text" id="newProfileNameInput" class="input" placeholder="e.g. Alex, Work Keyboard, Speed Drill" maxlength="40" />
+          </div>
+          <button type="button" class="btn btn-primary" id="createProfileBtn">Create &amp; Switch Profile</button>
+          <div id="profileStatusNote" class="status-note" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SETTINGS MODAL (Ollama URL, Model, Audio, Cooldown) ==================== -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsModalTitle">Ollama &amp; Studio Settings</h2>
+        <button type="button" class="btn btn-ghost" id="closeSettingsBtn" style="min-height:34px;padding:6px 12px;">Close</button>
+      </div>
+
+      <div class="field">
+        <label for="ollamaUrlInput">Ollama Server URL</label>
+        <input type="url" id="ollamaUrlInput" class="input" placeholder="http://localhost:11434" />
+        <div class="helper-text">Default local Ollama address is <code>http://localhost:11434</code>.</div>
+      </div>
+
+      <div class="field">
+        <label for="ollamaModelInput">Ollama Model Name</label>
+        <div class="inline-row">
+          <input type="text" id="ollamaModelInput" class="input" placeholder="e.g. llama2, mistral, llama3.2, tinyllama" />
+          <button type="button" class="btn btn-secondary" id="fetchModelsBtn">Fetch Models</button>
+        </div>
+        <div id="installedModelsWrap" style="display:none;margin-top:8px;">
+          <select id="installedModelsSelect" class="select"></select>
+        </div>
+        <div class="helper-text">Enter any old or new Ollama model tag installed locally, or click Fetch Models.</div>
+      </div>
+
+      <div class="inline-row" style="margin-bottom:16px;">
+        <button type="button" class="btn btn-secondary" id="testOllamaBtn">Test Ollama Connection</button>
+      </div>
+      <div id="ollamaTestStatus" class="status-note" style="display:none;margin-bottom:18px;"></div>
+
+      <hr style="border:none;border-top:1px solid var(--border-hairline);margin:18px 0;" />
+
+      <div class="field">
+        <label for="soundProfileSlider">Cozy Typing Sound Profile (<span id="settingsSoundNameLabel" style="color:var(--accent-hover);">Velvet Thock</span>)</label>
+        <div class="inline-row">
+          <input type="range" id="soundProfileSlider" min="0" max="4" step="1" value="0" style="flex:1;" />
+          <button type="button" class="btn btn-secondary" id="testSoundBtn">Test Sound</button>
+        </div>
+        <div class="helper-text" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span>0: Velvet Thock</span>
+          <span>1: Warm Raindrop</span>
+          <span>2: Soft Felt</span>
+          <span>3: Bamboo Wood</span>
+          <span>4: Custom Audio</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="soundVolumeSlider">ASMR Sound Volume (<span class="tabular" id="soundVolumeLabel">75%</span>)</label>
+        <input type="range" id="soundVolumeSlider" min="0" max="100" step="5" value="75" />
+      </div>
+
+      <div class="field">
+        <label>Custom Sound Pack (Upload All Keypress Audio Files)</label>
+        <div class="upload-dropzone" id="soundDropzone">
+          <div style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:8px;">
+            Drop multiple <code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>, or <code>.m4a</code> sound files here, or browse to upload all at once.
+          </div>
+          <div class="toolbar-group" style="justify-content:center;">
+            <label class="btn btn-secondary" for="settingsSoundFilesInput" style="cursor:pointer;">
+              Choose Sound Files
+              <input type="file" id="settingsSoundFilesInput" accept="audio/*" multiple style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-ghost" id="clearCustomSoundsBtn">Clear Uploaded</button>
+          </div>
+        </div>
+        <div class="sound-file-list" id="customSoundFilesList"></div>
+        <div class="helper-text" id="customSoundsHint">When multiple sound files are uploaded, each keypress plays a natural variation from your pack.</div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="soundEnabledChk" checked />
+        <span>Enable ASMR keypress sound effects</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="cooldownEnabledChk" checked />
+        <span>Use 3-second preparation cooldown before test starts</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="strictPangramChk" checked />
+        <span>Guarantee all 26 letters (A–Z) in every Pangram sentence</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="offlineFallbackChk" checked />
+        <span>Use built-in sentence generator if local Ollama server is offline</span>
+      </label>
+
+      <div class="toolbar-group" style="justify-content:flex-end;margin-top:20px;">
+        <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         1. CONSTANTS & KEYBOARD LAYOUT
+      ========================================================= */
+      const STORAGE_KEY = 'keycraft_app_state_v1';
+      const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('');
+
+      const KB_ROWS = [
+        [
+          { code: '`', label: '`', shift: '~' },
+          { code: '1', label: '1' }, { code: '2', label: '2' }, { code: '3', label: '3' },
+          { code: '4', label: '4' }, { code: '5', label: '5' }, { code: '6', label: '6' },
+          { code: '7', label: '7' }, { code: '8', label: '8' }, { code: '9', label: '9' },
+          { code: '0', label: '0' }, { code: '-', label: '-' }, { code: '=', label: '=' },
+          { code: 'backspace', label: 'Bksp', cls: 'w-175' }
+        ],
+        [
+          { code: 'tab', label: 'Tab', cls: 'w-15' },
+          { code: 'q', label: 'Q' }, { code: 'w', label: 'W' }, { code: 'e', label: 'E' },
+          { code: 'r', label: 'R' }, { code: 't', label: 'T' }, { code: 'y', label: 'Y' },
+          { code: 'u', label: 'U' }, { code: 'i', label: 'I' }, { code: 'o', label: 'O' },
+          { code: 'p', label: 'P' }, { code: '[', label: '[' }, { code: ']', label: ']' },
+          { code: '\\', label: '\\', cls: 'w-15' }
+        ],
+        [
+          { code: 'caps', label: 'Caps', cls: 'w-175' },
+          { code: 'a', label: 'A' }, { code: 's', label: 'S' }, { code: 'd', label: 'D' },
+          { code: 'f', label: 'F' }, { code: 'g', label: 'G' }, { code: 'h', label: 'H' },
+          { code: 'j', label: 'J' }, { code: 'k', label: 'K' }, { code: 'l', label: 'L' },
+          { code: ';', label: ';' }, { code: "'", label: "'" },
+          { code: 'enter', label: 'Enter', cls: 'w-225' }
+        ],
+        [
+          { code: 'shift', label: 'Shift', cls: 'w-225' },
+          { code: 'z', label: 'Z' }, { code: 'x', label: 'X' }, { code: 'c', label: 'C' },
+          { code: 'v', label: 'V' }, { code: 'b', label: 'B' }, { code: 'n', label: 'N' },
+          { code: 'm', label: 'M' }, { code: ',', label: ',' }, { code: '.', label: '.' },
+          { code: '/', label: '/' },
+          { code: 'rshift', label: 'Shift', cls: 'w-225' }
+        ],
+        [
+          { code: ' ', label: 'Space', cls: 'w-space' }
+        ]
+      ];
+
+      // Rich offline pangrams (each contains all 26 letters a-z)
+      const FALLBACK_PANGRAMS = [
+        "The quick brown fox jumps over a lazy dog while five zebras quietly graze nearby.",
+        "Pack my box with five dozen liquor jugs as brisk wizards vex the grumpy queen.",
+        "Sphinx of black quartz, judge my vow before the dazzling jackal leaps over wax.",
+        "Bright vixens jump while dozy fowl quack softly beside the onyx garden gate.",
+        "Waltz, bad nymph, for quick jigs vex every jealous duke across the quiet plaza.",
+        "Jived fox nymph grabs quick waltz before cozy ducks squawk in the twilight mist.",
+        "Two driven jocks help fax my big quiz right before the velvet zephyr awakens.",
+        "Cozy lummox gives smart squid who asks for job pen with extra bronze wax.",
+        "Quick zephyrs blow, vexing daft Jim while twelve gray ducks hop past the box."
+      ];
+
+      const FALLBACK_STANDARD = [
+        "Steady rhythm builds lasting speed far faster than rushing through messy keystrokes.",
+        "Keep your wrists level above the desk and let your fingers return lightly to home row.",
+        "Consistent daily practice trains muscle memory so every transition feels effortless.",
+        "Read two words ahead of your cursor to anticipate tricky shifts and punctuation.",
+        "Accuracy always unlocks velocity because fewer corrections mean uninterrupted flow.",
+        "Soft controlled keystrokes reduce fatigue across long writing and coding sessions."
+      ];
+
+      const WEAK_LETTER_WORDS = {
+        a: ["always", "amber", "arcade", "atlas", "aware", "artisan", "balcony", "cascade", "drama", "granite"],
+        b: ["brisk", "bamboo", "harbor", "bubble", "cobalt", "beacon", "timber", "bright", "ramble", "ribbon"],
+        c: ["crisp", "cactus", "arctic", "circle", "chronic", "cascade", "accent", "cobalt", "beacon", "clinic"],
+        d: ["dusk", "drifted", "candid", "garden", "ladder", "meadow", "vivid", "sudden", "shadow", "double"],
+        e: ["ember", "velvet", "serene", "breeze", "evergreen", "silent", "gentle", "feather", "emerald", "degree"],
+        f: ["flint", "coffee", "fable", "shuffle", "forest", "effort", "saffron", "feather", "cliff", "offer"],
+        g: ["gleam", "ginger", "lagoon", "glimmer", "gravity", "signal", "gentle", "rugged", "indigo", "gadget"],
+        h: ["harbor", "rhythm", "horizon", "shadow", "whisper", "heather", "shelter", "anchor", "hollow", "echo"],
+        i: ["indigo", "vivid", "spirit", "prism", "infinite", "silent", "mosaic", "ripple", "timber", "twilight"],
+        j: ["jasper", "journal", "jovial", "jigsaw", "junction", "juggle", "ajar", "object", "project", "majestic"],
+        k: ["kayak", "kettle", "spark", "knapsack", "kinetic", "flicker", "bracket", "oak", "sketch", "knack"],
+        l: ["lantern", "lullaby", "willow", "crystal", "parallel", "velvet", "ripple", "scroll", "silver", "hollow"],
+        m: ["meadow", "shimmer", "summit", "memory", "momentum", "amber", "mirage", "compass", "minimal", "warmth"],
+        n: ["nimbus", "canyon", "lantern", "linen", "runner", "evening", "pattern", "horizon", "beneath", "manner"],
+        o: ["ochre", "hollow", "cosmos", "ocean", "solace", "horizon", "bloom", "smooth", "canyon", "motion"],
+        p: ["prism", "copper", "paper", "ripple", "purpose", "compass", "maple", "pebble", "pulse", "tempo"],
+        q: ["quartz", "quiet", "quiver", "equinox", "opaque", "request", "sequel", "tranquil", "quaint", "plaque"],
+        r: ["river", "amber", "mirror", "harbor", "runner", "aurora", "craft", "ripple", "forest", "artery"],
+        s: ["solstice", "silk", "whisper", "shadow", "cascade", "prism", "sunset", "vessel", "crisp", "stillness"],
+        t: ["timber", "lattice", "twilight", "pattern", "kettle", "station", "subtle", "tempo", "tactile", "cotton"],
+        u: ["umber", "autumn", "future", "murmur", "sculpture", "luminous", "quartz", "summit", "citrus", "studio"],
+        v: ["velvet", "vivid", "silver", "hover", "canyon", "haven", "canvas", "verge", "vessel", "vibrant"],
+        w: ["willow", "whisper", "window", "shadow", "meadow", "swallow", "warmth", "twilight", "glow", "awkward"],
+        x: ["onyx", "pixel", "vortex", "syntax", "matrix", "equinox", "phoenix", "oxygen", "exact", "reflex"],
+        y: ["zephyr", "onyx", "rhythm", "lullaby", "mystery", "symmetry", "kayak", "canyon", "crystal", "daylight"],
+        z: ["zephyr", "quartz", "drizzle", "horizon", "zenith", "puzzle", "breeze", "topaz", "glaze", "dazzle"]
+      };
+
+      /* =========================================================
+         2. COZY ASMR AUDIO ENGINE (Web Audio + Iframe-Safe PCM WAV + Custom Files)
+      ========================================================= */
+      const SOUND_PROFILES = [
+        { id: 'creamy', label: 'Velvet Thock' },
+        { id: 'raindrop', label: 'Warm Raindrop' },
+        { id: 'felt', label: 'Soft Felt' },
+        { id: 'bamboo', label: 'Bamboo Wood' },
+        { id: 'custom', label: 'Custom Audio' }
+      ];
+
+      function soundProfileIndex(id) {
+        const idx = SOUND_PROFILES.findIndex(p => p.id === id);
+        return idx >= 0 ? idx : 0;
+      }
+
+      class AsmrAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterOut = null;
+          this.warmFilter = null;
+          this.noiseBuffer = null;
+          this.wavUrls = {};
+          this.wavPools = {};
+          this.wavPoolIdx = {};
+          this.customBuffers = []; // [{ id, name, buffer, dataUrl, audioPool }]
+          this.customCycleIdx = 0;
+          this.unlocked = false;
+          this.buildFallbackWavUrls();
+        }
+
+        // Synthesize soothing 16-bit PCM WAV blobs at startup so sound ALWAYS works in iframes (Google AI Studio)
+        buildFallbackWavUrls() {
+          const sr = 22050;
+          const durSec = 0.085;
+          const len = Math.floor(sr * durSec);
+
+          const presets = {
+            creamy:   { f0: 175, f1: 68,  noise: 0.14, decay: 38 },
+            raindrop: { f0: 380, f1: 195, noise: 0.08, decay: 46 },
+            felt:     { f0: 132, f1: 54,  noise: 0.06, decay: 42 },
+            bamboo:   { f0: 275, f1: 132, noise: 0.10, decay: 44 }
+          };
+
+          for (const [key, p] of Object.entries(presets)) {
+            const pcm = new Int16Array(len);
+            let phase = 0;
+            let lpNoise = 0;
+            for (let i = 0; i < len; i++) {
+              const t = i / sr;
+              const env = Math.sin(Math.min(1, t / 0.003) * (Math.PI / 2)) * Math.exp(-t * p.decay);
+              const freq = p.f1 + (p.f0 - p.f1) * Math.exp(-t * 55);
+              phase += (2 * Math.PI * freq) / sr;
+              const white = Math.random() * 2 - 1;
+              lpNoise = lpNoise * 0.72 + white * 0.28;
+              const nEnv = Math.exp(-t * 140);
+              const sample = (Math.sin(phase) * 0.78 + lpNoise * p.noise * nEnv) * env;
+              pcm[i] = Math.max(-32767, Math.min(32767, Math.round(sample * 24000)));
+            }
+            const url = this._encodeWavBlobUrl(pcm, sr);
+            this.wavUrls[key] = url;
+            this.wavPools[key] = Array.from({ length: 6 }, () => {
+              const a = new Audio(url);
+              a.preload = 'auto';
+              return a;
+            });
+            this.wavPoolIdx[key] = 0;
+          }
+        }
+
+        _encodeWavBlobUrl(pcmInt16, sampleRate) {
+          const byteLen = pcmInt16.length * 2;
+          const buf = new ArrayBuffer(44 + byteLen);
+          const v = new DataView(buf);
+          const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+          writeStr(0, 'RIFF');
+          v.setUint32(4, 36 + byteLen, true);
+          writeStr(8, 'WAVE');
+          writeStr(12, 'fmt ');
+          v.setUint32(16, 16, true);
+          v.setUint16(20, 1, true);
+          v.setUint16(22, 1, true);
+          v.setUint32(24, sampleRate, true);
+          v.setUint32(28, sampleRate * 2, true);
+          v.setUint16(32, 2, true);
+          v.setUint16(34, 16, true);
+          writeStr(36, 'data');
+          v.setUint32(40, byteLen, true);
+          for (let i = 0; i < pcmInt16.length; i++) {
+            v.setInt16(44 + i * 2, pcmInt16[i], true);
+          }
+          return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+        }
+
+        ensureCtx() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+
+            // Gentle master warmth lowpass + smooth compressor
+            this.warmFilter = this.ctx.createBiquadFilter();
+            this.warmFilter.type = 'lowpass';
+            this.warmFilter.frequency.setValueAtTime(2600, this.ctx.currentTime);
+            this.warmFilter.Q.setValueAtTime(0.6, this.ctx.currentTime);
+
+            const comp = this.ctx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-16, this.ctx.currentTime);
+            comp.knee.setValueAtTime(14, this.ctx.currentTime);
+            comp.ratio.setValueAtTime(3.5, this.ctx.currentTime);
+            comp.attack.setValueAtTime(0.003, this.ctx.currentTime);
+            comp.release.setValueAtTime(0.09, this.ctx.currentTime);
+
+            this.masterOut = this.ctx.createGain();
+            this.masterOut.gain.setValueAtTime(1.0, this.ctx.currentTime);
+            this.masterOut.connect(this.warmFilter);
+            this.warmFilter.connect(comp);
+            comp.connect(this.ctx.destination);
+
+            // Soft low-passed noise buffer for silky keycap brush
+            const len = Math.floor(this.ctx.sampleRate * 0.05);
+            this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = this.noiseBuffer.getChannelData(0);
+            let prev = 0;
+            for (let i = 0; i < len; i++) {
+              const env = Math.sin(Math.min(1, i / (this.ctx.sampleRate * 0.003)) * (Math.PI / 2)) * Math.pow(1 - i / len, 2.2);
+              const w = Math.random() * 2 - 1;
+              prev = prev * 0.55 + w * 0.45;
+              data[i] = prev * env;
+            }
+          }
+          return this.ctx;
+        }
+
+        unlock() {
+          const ctx = this.ensureCtx();
+          if (!ctx) return Promise.resolve(null);
+          if (ctx.state === 'suspended') {
+            return ctx.resume().then(() => {
+              this.unlocked = true;
+              this._decodePendingCustomSounds();
+              return ctx;
+            }).catch(() => ctx);
+          }
+          this.unlocked = true;
+          this._decodePendingCustomSounds();
+          return Promise.resolve(ctx);
+        }
+
+        async loadCustomSounds(list) {
+          this.customBuffers = [];
+          const ctx = this.ensureCtx();
+          for (const item of (list || [])) {
+            const entry = {
+              id: item.id,
+              name: item.name,
+              dataUrl: item.dataUrl,
+              buffer: null,
+              audioPool: Array.from({ length: 5 }, () => {
+                const a = new Audio(item.dataUrl);
+                a.preload = 'auto';
+                return a;
+              }),
+              poolIdx: 0
+            };
+            if (ctx && item.dataUrl) {
+              try {
+                const resp = await fetch(item.dataUrl);
+                const arr = await resp.arrayBuffer();
+                entry.buffer = await ctx.decodeAudioData(arr);
+              } catch (_) {}
+            }
+            this.customBuffers.push(entry);
+          }
+        }
+
+        async _decodePendingCustomSounds() {
+          if (!this.ctx) return;
+          for (const entry of this.customBuffers) {
+            if (!entry.buffer && entry.dataUrl) {
+              try {
+                const resp = await fetch(entry.dataUrl);
+                const arr = await resp.arrayBuffer();
+                entry.buffer = await this.ctx.decodeAudioData(arr);
+              } catch (_) {}
+            }
+          }
+        }
+
+        _playHtmlAudioPool(poolKey, vol) {
+          const pool = this.wavPools[poolKey] || this.wavPools.creamy;
+          if (!pool || pool.length === 0) return;
+          const idx = (this.wavPoolIdx[poolKey] || 0) % pool.length;
+          this.wavPoolIdx[poolKey] = idx + 1;
+          const a = pool[idx];
+          try {
+            a.pause();
+            a.currentTime = 0;
+            a.volume = Math.max(0, Math.min(1, vol * 0.85));
+            a.play().catch(() => {});
+          } catch (_) {}
+        }
+
+        _playCustomSound(vol, type) {
+          if (this.customBuffers.length === 0) return false;
+          // Pick random file if >1 for rich multi-key organic sound
+          let entry;
+          if (this.customBuffers.length === 1) {
+            entry = this.customBuffers[0];
+          } else {
+            const idx = Math.floor(Math.random() * this.customBuffers.length);
+            entry = this.customBuffers[idx];
+          }
+
+          const ctx = this.ensureCtx();
+          if (ctx && ctx.state === 'running' && entry.buffer) {
+            const now = ctx.currentTime;
+            const src = ctx.createBufferSource();
+            src.buffer = entry.buffer;
+            const pitchMod = type === 'space' ? 0.9 : (type === 'miss' ? 0.86 : 0.96 + Math.random() * 0.08);
+            src.playbackRate.setValueAtTime(pitchMod, now);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(vol * 0.9, now);
+            src.connect(g);
+            g.connect(this.masterOut || ctx.destination);
+            src.start(now);
+            return true;
+          }
+
+          // Fallback to HTML Audio pool (iframe-safe)
+          if (entry.audioPool && entry.audioPool.length > 0) {
+            const a = entry.audioPool[entry.poolIdx % entry.audioPool.length];
+            entry.poolIdx += 1;
+            try {
+              a.pause();
+              a.currentTime = 0;
+              a.volume = Math.max(0, Math.min(1, vol * 0.9));
+              a.play().catch(() => {});
+              return true;
+            } catch (_) {}
+          }
+          return false;
+        }
+
+        playKey(type = 'normal', profile = 'creamy', volume = 75) {
+          const rawVol = Number(volume);
+          if (!Number.isFinite(rawVol) || rawVol <= 0) return;
+          const vol = rawVol <= 1 ? rawVol : Math.min(100, rawVol) / 100;
+
+          if (profile === 'custom') {
+            if (this._playCustomSound(vol, type)) return;
+            profile = 'creamy';
+          }
+
+          const ctx = this.ensureCtx();
+          if (!ctx) {
+            this._playHtmlAudioPool(profile, vol);
+            return;
+          }
+
+          if (ctx.state === 'suspended') {
+            // Immediately play HTML5 WAV fallback so the first keypress in Google AI Studio NEVER drops,
+            // while simultaneously resuming AudioContext for subsequent keystrokes!
+            this._playHtmlAudioPool(profile, vol);
+            ctx.resume().then(() => {
+              this.unlocked = true;
+              this._decodePendingCustomSounds();
+            }).catch(() => {});
+            return;
+          }
+
+          this._triggerSound(ctx, type, profile, vol);
+        }
+
+        _triggerSound(ctx, type, profile, vol) {
+          const now = ctx.currentTime;
+          const pitchJitter = 0.95 + Math.random() * 0.1;
+          const gainJitter = 0.93 + Math.random() * 0.14;
+          const level = vol * gainJitter;
+
+          const keyBus = ctx.createGain();
+          keyBus.gain.setValueAtTime(level, now);
+          keyBus.connect(this.masterOut || ctx.destination);
+
+          // Soothing, non-harsh acoustic profiles
+          let thockStart = 175;
+          let thockEnd = 68;
+          let thockDur = 0.068;
+          let thockGain = 0.78;
+          let clickFreq = 860;
+          let clickQ = 1.2;
+          let clickGain = 0.56;
+          let woodyFreq = 340;
+          let woodyGain = 0.28;
+          let oscType = 'sine';
+
+          if (profile === 'raindrop') {
+            thockStart = 390;
+            thockEnd = 195;
+            thockDur = 0.062;
+            thockGain = 0.65;
+            clickFreq = 1280;
+            clickQ = 1.6;
+            clickGain = 0.36;
+            woodyFreq = 620;
+            woodyGain = 0.25;
+            oscType = 'sine';
+          } else if (profile === 'felt') {
+            thockStart = 132;
+            thockEnd = 54;
+            thockDur = 0.064;
+            thockGain = 0.84;
+            clickFreq = 520;
+            clickQ = 1.0;
+            clickGain = 0.34;
+            woodyFreq = 250;
+            woodyGain = 0.2;
+            oscType = 'sine';
+          } else if (profile === 'bamboo') {
+            thockStart = 275;
+            thockEnd = 132;
+            thockDur = 0.056;
+            thockGain = 0.74;
+            clickFreq = 980;
+            clickQ = 1.7;
+            clickGain = 0.44;
+            woodyFreq = 510;
+            woodyGain = 0.34;
+            oscType = 'triangle';
+          }
+
+          if (type === 'space') {
+            thockStart *= 0.72;
+            thockEnd *= 0.72;
+            thockDur *= 1.25;
+            clickFreq *= 0.75;
+            woodyFreq *= 0.78;
+            thockGain *= 1.1;
+          } else if (type === 'backspace') {
+            thockStart *= 0.86;
+            clickFreq *= 0.85;
+            clickGain *= 0.8;
+          } else if (type === 'miss') {
+            // Soft, calm low wooden knock on misses (soothing, never jarring)
+            thockStart *= 0.66;
+            thockEnd *= 0.66;
+            clickFreq *= 0.62;
+            clickGain *= 0.6;
+            woodyFreq *= 0.7;
+          }
+
+          // Layer 1: Warm pillowy bottom-out thock
+          const osc = ctx.createOscillator();
+          const oscGain = ctx.createGain();
+          osc.type = oscType;
+          osc.frequency.setValueAtTime(thockStart * pitchJitter, now);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(28, thockEnd * pitchJitter), now + thockDur);
+
+          oscGain.gain.setValueAtTime(0.001, now);
+          oscGain.gain.linearRampToValueAtTime(thockGain, now + 0.0035);
+          oscGain.gain.exponentialRampToValueAtTime(0.001, now + thockDur);
+
+          osc.connect(oscGain);
+          oscGain.connect(keyBus);
+          osc.start(now);
+          osc.stop(now + thockDur + 0.012);
+
+          // Layer 2: Gentle housing resonance
+          const bodyOsc = ctx.createOscillator();
+          const bodyGain = ctx.createGain();
+          bodyOsc.type = 'sine';
+          bodyOsc.frequency.setValueAtTime(woodyFreq * pitchJitter, now);
+          bodyOsc.frequency.exponentialRampToValueAtTime(woodyFreq * 0.58 * pitchJitter, now + 0.032);
+          bodyGain.gain.setValueAtTime(0.001, now);
+          bodyGain.gain.linearRampToValueAtTime(woodyGain, now + 0.003);
+          bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          bodyOsc.connect(bodyGain);
+          bodyGain.connect(keyBus);
+          bodyOsc.start(now);
+          bodyOsc.stop(now + 0.04);
+
+          // Layer 3: Silky low-passed keycap brush + soft upstroke
+          if (this.noiseBuffer) {
+            const noise = ctx.createBufferSource();
+            noise.buffer = this.noiseBuffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(clickFreq * pitchJitter, now);
+            filter.Q.setValueAtTime(clickQ, now);
+
+            const nGain = ctx.createGain();
+            nGain.gain.setValueAtTime(clickGain, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+
+            noise.connect(filter);
+            filter.connect(nGain);
+            nGain.connect(keyBus);
+            noise.start(now);
+            noise.stop(now + 0.03);
+
+            // Soft upstroke release
+            const upNoise = ctx.createBufferSource();
+            upNoise.buffer = this.noiseBuffer;
+            const upFilter = ctx.createBiquadFilter();
+            upFilter.type = 'bandpass';
+            upFilter.frequency.setValueAtTime(clickFreq * 1.18 * pitchJitter, now + 0.036);
+            upFilter.Q.setValueAtTime(1.5, now + 0.036);
+            const upGain = ctx.createGain();
+            upGain.gain.setValueAtTime(clickGain * 0.22, now + 0.036);
+            upGain.gain.exponentialRampToValueAtTime(0.001, now + 0.058);
+            upNoise.connect(upFilter);
+            upFilter.connect(upGain);
+            upGain.connect(keyBus);
+            upNoise.start(now + 0.036);
+            upNoise.stop(now + 0.062);
+          }
+        }
+      }
+
+      const audioEngine = new AsmrAudioEngine();
+
+      /* =========================================================
+         3. STATE & MULTI-PROFILE PERSISTENCE
+      ========================================================= */
+      function defaultProfile(id, name) {
+        return {
+          id,
+          name,
+          createdAt: new Date().toISOString(),
+          settings: {
+            ollamaUrl: 'http://localhost:11434',
+            ollamaModel: 'llama2',
+            soundEnabled: true,
+            soundProfile: 'creamy',
+            soundVolume: 75,
+            cooldownEnabled: true,
+            strictPangram: true,
+            offlineFallback: true,
+            sentenceCount: 2,
+            mode: 'pangram'
+          },
+          customSounds: [], // [{ id, name, dataUrl }]
+          cumulativeKeys: {}, // { [key]: { attempts: number, misses: number } }
+          sessions: [],       // [{ id, timestamp, dateKey, mode, sentenceCount, wpm, rawWpm, accuracy, durationSec, totalChars, missedMap }]
+          customText: FALLBACK_STANDARD.slice(0, 3).join('\n'),
+          savedCustomSets: [
+            {
+              id: 'sample-1',
+              name: 'Home Row & Rhythm',
+              lines: FALLBACK_STANDARD.slice(0, 3).join('\n')
+            }
+          ]
+        };
+      }
+
+      let sessionCustomSoundsFallback = [];
+
+      function loadAppState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+              parsed.profiles.forEach(pr => {
+                const defS = defaultProfile('tmp', 'tmp').settings;
+                pr.settings = Object.assign({}, defS, pr.settings || {});
+                if (pr.settings.soundProfile === 'linear') pr.settings.soundProfile = 'felt';
+                if (!Array.isArray(pr.customSounds)) pr.customSounds = [];
+              });
+              return parsed;
+            }
+          }
+        } catch (e) {
+          console.warn('Could not load saved state:', e);
+        }
+        const def = defaultProfile('profile-default', 'Default Typist');
+        return {
+          activeProfileId: def.id,
+          profiles: [def]
+        };
+      }
+
+      let appState = loadAppState();
+
+      function saveAppState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {
+          console.warn('Storage save failed:', e);
+        }
+      }
+
+      function getActiveProfile() {
+        let p = appState.profiles.find(pr => pr.id === appState.activeProfileId);
+        if (!p) {
+          p = appState.profiles[0];
+          appState.activeProfileId = p.id;
+        }
+        return p;
+      }
+
+      function normalizeKey(ch) {
+        if (!ch) return '';
+        if (ch === ' ') return ' ';
+        const lower = ch.toLowerCase();
+        return lower;
+      }
+
+      function getWeakestLetter(profile) {
+        let bestLetter = null;
+        let bestScore = -1;
+        let bestMissCount = 0;
+
+        for (const letter of ALPHABET) {
+          const stat = profile.cumulativeKeys[letter];
+          if (stat && stat.misses > 0 && stat.attempts > 0) {
+            const rate = stat.misses / stat.attempts;
+            // Combine miss rate with slight tie-breaker toward more misses
+            const score = rate + stat.misses * 0.0001;
+            if (score > bestScore) {
+              bestScore = score;
+              bestLetter = letter;
+              bestMissCount = stat.misses;
+            }
+          }
+        }
+
+        if (!bestLetter) {
+          return { letter: 'q', ratePct: 0, misses: 0, hasData: false };
+        }
+        const stat = profile.cumulativeKeys[bestLetter];
+        const ratePct = Math.round((stat.misses / stat.attempts) * 100);
+        return { letter: bestLetter, ratePct, misses: bestMissCount, hasData: true };
+      }
+
+      /* =========================================================
+         4. RUNTIME SESSION STATE
+      ========================================================= */
+      let currentView = 'practice';
+      let chartRange = 'recent';
+      let selectedHeatmapKey = null;
+
+      let session = {
+        sentences: [],
+        sentenceIndex: 0,
+        targetText: '',
+        typedChars: [],       // typed char per index
+        missedPositions: {},  // index -> true if ever missed at this position
+        sessionKeys: {},      // { [key]: { attempts, misses } } for CURRENT test
+        totalKeystrokes: 0,
+        totalCorrect: 0,
+        totalMisses: 0,
+        startedAt: null,
+        finished: false,
+        accumulatedMs: 0,
+        lastSentenceStart: null,
+        isGenerating: false,
+        cooldownRemaining: 0,
+        cooldownTimer: null,
+        liveTimerInterval: null,
+        streamAbortController: null,
+        activeMode: 'pangram',
+        focusLetter: 'q',
+        sourceLabel: 'Ollama'
+      };
+
+      /* =========================================================
+         5. DOM REFERENCES
+      ========================================================= */
+      const $ = id => document.getElementById(id);
+
+      const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+      const viewPanels = {
+        practice: $('view-practice'),
+        progress: $('view-progress'),
+        custom: $('view-custom'),
+        profiles: $('view-profiles')
+      };
+
+      const modeButtons = Array.from(document.querySelectorAll('[data-mode]'));
+      const sentenceCountSlider = $('sentenceCountSlider');
+      const sentenceCountValue = $('sentenceCountValue');
+      const drillWeakestBtn = $('drillWeakestBtn');
+      const restartSameBtn = $('restartSameBtn');
+      const generateNewBtn = $('generateNewBtn');
+      const soundQuickToggle = $('soundQuickToggle');
+
+      const stageWrapper = $('stageWrapper');
+      const hiddenTyper = $('hiddenTyper');
+      const typingArena = $('typingArena');
+      const alphabetStrip = $('alphabetStrip');
+      const cooldownOverlay = $('cooldownOverlay');
+      const cooldownNumber = $('cooldownNumber');
+      const cooldownLabel = $('cooldownLabel');
+      const skipCooldownBtn = $('skipCooldownBtn');
+
+      const stageModeLabel = $('stageModeLabel');
+      const stageSourceLabel = $('stageSourceLabel');
+      const sentenceProgressLabel = $('sentenceProgressLabel');
+      const practiceSubtitle = $('practiceSubtitle');
+
+      const liveWpm = $('liveWpm');
+      const liveRawWpm = $('liveRawWpm');
+      const liveAcc = $('liveAcc');
+      const liveTime = $('liveTime');
+      const liveMisses = $('liveMisses');
+
+      const resultsPanel = $('resultsPanel');
+      const resWpm = $('resWpm');
+      const resRawWpm = $('resRawWpm');
+      const resAcc = $('resAcc');
+      const resDur = $('resDur');
+      const resMissedKeysList = $('resMissedKeysList');
+      const resultSummarySub = $('resultSummarySub');
+
+      const liveKeyboardEl = $('liveKeyboard');
+      const cumulativeKeyboardEl = $('cumulativeKeyboard');
+
+      /* =========================================================
+         6. KEYBOARD RENDERING & HEATMAP COLOR MATH
+      ========================================================= */
+      function buildKeyboardDom(container, isCumulative = false) {
+        container.innerHTML = '';
+        for (const row of KB_ROWS) {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'kb-row';
+          for (const keyDef of row) {
+            const keyEl = document.createElement('div');
+            keyEl.className = 'kb-key' + (keyDef.cls ? ' ' + keyDef.cls : '') + (isCumulative ? ' heatmap-clickable' : '');
+            keyEl.dataset.key = keyDef.code;
+
+            const lbl = document.createElement('span');
+            lbl.className = 'kb-key-label';
+            lbl.textContent = keyDef.label;
+
+            const pct = document.createElement('span');
+            pct.className = 'kb-key-pct';
+            pct.textContent = '0%';
+
+            keyEl.appendChild(lbl);
+            keyEl.appendChild(pct);
+
+            if (isCumulative) {
+              keyEl.addEventListener('click', () => {
+                selectedHeatmapKey = keyDef.code;
+                updateCumulativeKeyboard();
+              });
+            }
+            rowEl.appendChild(keyEl);
+
+            if (!isCumulative) {
+              keyEl.addEventListener('click', () => {
+                const cfg = getActiveProfile().settings;
+                if (cfg.soundEnabled) {
+                  const sType = keyDef.code === ' ' ? 'space' : (keyDef.code === 'backspace' ? 'backspace' : 'normal');
+                  audioEngine.playKey(sType, cfg.soundProfile, cfg.soundVolume);
+                }
+                flashLiveKey(keyDef.code, true);
+                focusTypingStage();
+              });
+            }
+          }
+          container.appendChild(rowEl);
+        }
+      }
+
+      // Color gradient from darkest (#13151A) -> deep navy (#1E3A8A) -> cobalt (#3B82F6) -> brightest (#DBEAFE)
+      function heatmapColorForRate(rate, hasAttempts) {
+        if (!hasAttempts || rate <= 0) {
+          return { bg: '#13151A', border: 'rgba(255,255,255,0.08)', text: '#F8FAFC', pctText: '#64748B' };
+        }
+        // Normalize rate (0% to 40%+ mapped across 0..1 for strong visual differentiation)
+        const t = Math.min(1, Math.pow(rate / 0.35, 0.78));
+
+        // Interpolate stops
+        const stops = [
+          { t: 0.0, r: 22, g: 26, b: 36 },
+          { t: 0.35, r: 30, g: 58, b: 138 },
+          { t: 0.72, r: 59, g: 130, b: 246 },
+          { t: 1.0, r: 219, g: 234, b: 254 }
+        ];
+
+        let s0 = stops[0], s1 = stops[stops.length - 1];
+        for (let i = 0; i < stops.length - 1; i++) {
+          if (t >= stops[i].t && t <= stops[i + 1].t) {
+            s0 = stops[i];
+            s1 = stops[i + 1];
+            break;
+          }
+        }
+        const localT = (t - s0.t) / Math.max(0.0001, s1.t - s0.t);
+        const r = Math.round(s0.r + (s1.r - s0.r) * localT);
+        const g = Math.round(s0.g + (s1.g - s0.g) * localT);
+        const b = Math.round(s0.b + (s1.b - s0.b) * localT);
+
+        const isBright = t > 0.75;
+        return {
+          bg: `rgb(${r}, ${g}, ${b})`,
+          border: `rgba(${Math.min(255, r + 35)}, ${Math.min(255, g + 35)}, ${Math.min(255, b + 20)}, 0.7)`,
+          text: isBright ? '#050608' : '#FFFFFF',
+          pctText: isBright ? '#1E293B' : 'rgba(255,255,255,0.88)'
+        };
+      }
+
+      function updateLiveKeyboard() {
+        const expectedChar = session.finished ? '' : normalizeKey(session.targetText[session.typedChars.length] || '');
+        const keyEls = liveKeyboardEl.querySelectorAll('.kb-key');
+
+        keyEls.forEach(el => {
+          const code = el.dataset.key;
+          const stat = session.sessionKeys[code];
+          const pctEl = el.querySelector('.kb-key-pct');
+
+          el.classList.toggle('next-target', code === expectedChar);
+
+          if (stat && stat.attempts > 0) {
+            const rate = stat.misses / stat.attempts;
+            const pct = Math.round(rate * 100);
+            pctEl.textContent = pct + '%';
+            const style = heatmapColorForRate(rate, true);
+            el.style.backgroundColor = style.bg;
+            el.style.borderColor = code === expectedChar ? 'rgba(59, 130, 246, 0.85)' : style.border;
+            el.querySelector('.kb-key-label').style.color = style.text;
+            pctEl.style.color = pct > 0 ? style.pctText : '#64748B';
+          } else {
+            pctEl.textContent = '0%';
+            el.style.backgroundColor = '#13151A';
+            el.style.borderColor = code === expectedChar ? 'rgba(59, 130, 246, 0.85)' : 'rgba(255,255,255,0.08)';
+            el.querySelector('.kb-key-label').style.color = '#F8FAFC';
+            pctEl.style.color = '#64748B';
+          }
+        });
+      }
+
+      function flashLiveKey(keyCode, isCorrect) {
+        const k = normalizeKey(keyCode);
+        const selector = k === ' ' ? '.kb-key[data-key=" "]' : `.kb-key[data-key="${CSS.escape(k)}"]`;
+        const el = liveKeyboardEl.querySelector(selector);
+        if (!el) return;
+        const cls = isCorrect ? 'pressed-ok' : 'pressed-err';
+        el.classList.remove('pressed-ok', 'pressed-err');
+        void el.offsetWidth;
+        el.classList.add(cls);
+        setTimeout(() => el.classList.remove(cls), 140);
+      }
+
+      function updateCumulativeKeyboard() {
+        const profile = getActiveProfile();
+        const keyEls = cumulativeKeyboardEl.querySelectorAll('.kb-key');
+
+        keyEls.forEach(el => {
+          const code = el.dataset.key;
+          const stat = profile.cumulativeKeys[code];
+          const pctEl = el.querySelector('.kb-key-pct');
+
+          if (stat && stat.attempts > 0) {
+            const rate = stat.misses / stat.attempts;
+            const pct = Math.round(rate * 100);
+            pctEl.textContent = pct + '%';
+            const style = heatmapColorForRate(rate, true);
+            el.style.backgroundColor = style.bg;
+            el.style.borderColor = selectedHeatmapKey === code ? '#3B82F6' : style.border;
+            el.querySelector('.kb-key-label').style.color = style.text;
+            pctEl.style.color = pct > 0 ? style.pctText : '#64748B';
+          } else {
+            pctEl.textContent = '0%';
+            el.style.backgroundColor = '#13151A';
+            el.style.borderColor = selectedHeatmapKey === code ? '#3B82F6' : 'rgba(255,255,255,0.08)';
+            el.querySelector('.kb-key-label').style.color = '#F8FAFC';
+            pctEl.style.color = '#64748B';
+          }
+        });
+
+        const infoEl = $('heatmapSelectedInfo');
+        if (selectedHeatmapKey) {
+          const st = profile.cumulativeKeys[selectedHeatmapKey];
+          const label = selectedHeatmapKey === ' ' ? 'Space' : selectedHeatmapKey.toUpperCase();
+          if (st && st.attempts > 0) {
+            const pct = ((st.misses / st.attempts) * 100).toFixed(1);
+            infoEl.textContent = `Key '${label}': ${st.misses} misses out of ${st.attempts} attempts (${pct}% miss rate)`;
+          } else {
+            infoEl.textContent = `Key '${label}': No recorded attempts yet`;
+          }
+        } else {
+          infoEl.textContent = 'Never resets between tests · Colored darkest (0% miss) to brightest (highest miss %)';
+        }
+      }
+
+      /* =========================================================
+         7. OLLAMA GENERATION + STREAMING + PANGRAM VERIFICATION
+      ========================================================= */
+      function ensurePangramCoverage(sentence) {
+        const lower = sentence.toLowerCase();
+        const missing = ALPHABET.filter(ch => !lower.includes(ch));
+        if (missing.length === 0) return sentence.trim();
+
+        // Weave missing letters cleanly into a short concluding phrase so all 26 letters exist
+        const bridgeWords = missing.map(ch => {
+          const list = WEAK_LETTER_WORDS[ch];
+          return list ? list[Math.floor(Math.random() * list.length)] : ch;
+        });
+        const cleanBase = sentence.trim().replace(/[.!?]+$/, '');
+        return `${cleanBase}, plus ${bridgeWords.join(' ')}.`;
+      }
+
+      function buildOllamaPrompt(mode, count, focusLetter) {
+        if (mode === 'pangram') {
+          return `Generate exactly ${count} distinct English sentence${count > 1 ? 's' : ''} for typing practice.
+CRITICAL RULE: Every single sentence MUST contain ALL 26 letters of the English alphabet (a through z) at least once (like a pangram).
+Output ONLY the ${count} sentence${count > 1 ? 's' : ''}, one sentence per line, with no numbering, no bullet points, and no extra commentary.`;
+        }
+        if (mode === 'weakest') {
+          const L = focusLetter.toUpperCase();
+          return `Generate exactly ${count} distinct, natural English sentence${count > 1 ? 's' : ''} for typing practice.
+CRITICAL RULE: The letter "${L}" must be the single most frequent and consistent letter in every sentence, appearing in almost every word where possible.
+Output ONLY the ${count} sentence${count > 1 ? 's' : ''}, one sentence per line, with no numbering, no bullet points, and no extra commentary.`;
+        }
+        return `Generate exactly ${count} engaging, well-punctuated English sentence${count > 1 ? 's' : ''} for typing speed practice (12 to 20 words each).
+Output ONLY the ${count} sentence${count > 1 ? 's' : ''}, one sentence per line, with no numbering, no bullet points, and no extra commentary.`;
+      }
+
+      function parseGeneratedSentences(rawText, count, mode, strictPangram) {
+        let lines = rawText
+          .split(/\r?\n+/)
+          .map(l => l.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').trim())
+          .filter(l => l.length > 15);
+
+        if (lines.length === 0 && rawText.trim().length > 0) {
+          lines = rawText.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+        }
+
+        lines = lines.slice(0, count);
+        while (lines.length < count) {
+          if (mode === 'pangram') {
+            lines.push(FALLBACK_PANGRAMS[lines.length % FALLBACK_PANGRAMS.length]);
+          } else {
+            lines.push(FALLBACK_STANDARD[lines.length % FALLBACK_STANDARD.length]);
+          }
+        }
+
+        if (mode === 'pangram' && strictPangram) {
+          lines = lines.map(s => ensurePangramCoverage(s));
+        }
+
+        return lines;
+      }
+
+      function generateLocalFallback(mode, count, focusLetter) {
+        const result = [];
+        if (mode === 'pangram') {
+          const pool = [...FALLBACK_PANGRAMS].sort(() => Math.random() - 0.5);
+          for (let i = 0; i < count; i++) {
+            result.push(pool[i % pool.length]);
+          }
+        } else if (mode === 'weakest') {
+          const words = WEAK_LETTER_WORDS[focusLetter] || WEAK_LETTER_WORDS.q;
+          const connectors = ['while', 'beside', 'near', 'under', 'across', 'with', 'before', 'around'];
+          for (let i = 0; i < count; i++) {
+            const pick = n => words[(i * 3 + n) % words.length];
+            const conn = connectors[i % connectors.length];
+            const s = `${capitalize(pick(0))} ${pick(1)} and ${pick(2)} ${conn} ${pick(3)} ${pick(4)} keep ${pick(5)} ${pick(6)} sharp.`;
+            result.push(s);
+          }
+        } else {
+          const pool = [...FALLBACK_STANDARD].sort(() => Math.random() - 0.5);
+          for (let i = 0; i < count; i++) {
+            result.push(pool[i % pool.length]);
+          }
+        }
+        return result;
+      }
+
+      function capitalize(str) {
+        return str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
+      }
+
+      async function pipeWordsVisually(text) {
+        typingArena.innerHTML = '';
+        const words = text.split(/(\s+)/);
+        for (let i = 0; i < words.length; i++) {
+          const span = document.createElement('span');
+          span.className = 'stream-word';
+          span.textContent = words[i];
+          typingArena.appendChild(span);
+          if (i % 2 === 0) {
+            await new Promise(r => setTimeout(r, 18));
+          }
+        }
+      }
+
+      async function generateAndStartTest() {
+        const profile = getActiveProfile();
+        const cfg = profile.settings;
+        const mode = cfg.mode;
+        const count = Number(cfg.sentenceCount) || 2;
+        const weak = getWeakestLetter(profile);
+        session.focusLetter = weak.letter;
+        session.activeMode = mode;
+
+        if (session.streamAbortController) {
+          session.streamAbortController.abort();
+        }
+        clearTimers();
+        resultsPanel.classList.remove('visible');
+
+        if (mode === 'custom') {
+          const customLines = (profile.customText || '')
+            .split(/\r?\n/)
+            .map(s => s.trim())
+            .filter(Boolean);
+          const chosen = customLines.length > 0 ? customLines : FALLBACK_STANDARD.slice(0, 2);
+          session.sentences = chosen;
+          session.sourceLabel = 'Custom Text';
+          beginSentenceSet();
+          return;
+        }
+
+        // Stream from local Ollama
+        session.isGenerating = true;
+        cooldownOverlay.classList.remove('visible');
+        typingArena.innerHTML = '<span style="color:var(--text-secondary);">Connecting to Ollama (' + escapeHtml(cfg.ollamaModel) + ')...</span>';
+        alphabetStrip.style.display = 'none';
+        stageSourceLabel.textContent = `Model: ${cfg.ollamaModel}`;
+
+        const controller = new AbortController();
+        session.streamAbortController = controller;
+
+        const baseUrl = (cfg.ollamaUrl || 'http://localhost:11434').replace(/\/+$/, '');
+        const prompt = buildOllamaPrompt(mode, count, session.focusLetter);
+
+        try {
+          const res = await fetch(`${baseUrl}/api/generate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              model: cfg.ollamaModel || 'llama2',
+              prompt,
+              stream: true,
+              options: { temperature: 0.75 }
+            })
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let fullText = '';
+          let buffer = '';
+          typingArena.innerHTML = '';
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+
+            for (const line of lines) {
+              if (!line.trim()) continue;
+              try {
+                const chunk = JSON.parse(line);
+                if (chunk.response) {
+                  fullText += chunk.response;
+                  const span = document.createElement('span');
+                  span.className = 'stream-word';
+                  span.textContent = chunk.response;
+                  typingArena.appendChild(span);
+                }
+              } catch (_) {}
+            }
+          }
+
+          session.isGenerating = false;
+          session.sentences = parseGeneratedSentences(fullText, count, mode, cfg.strictPangram);
+          session.sourceLabel = `Ollama · ${cfg.ollamaModel}`;
+          beginSentenceSet();
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          session.isGenerating = false;
+
+          if (cfg.offlineFallback) {
+            const fallbackList = generateLocalFallback(mode, count, session.focusLetter);
+            session.sourceLabel = 'Local Generator (Ollama offline)';
+            await pipeWordsVisually(fallbackList.join('\n'));
+            session.sentences = fallbackList;
+            beginSentenceSet();
+          } else {
+            typingArena.innerHTML = `<span style="color:var(--err);">Could not reach Ollama at ${escapeHtml(baseUrl)}. Check Settings or enable fallback.</span>`;
+          }
+        }
+      }
+
+      /* =========================================================
+         8. TYPING TEST ENGINE & 3-SECOND COOLDOWN
+      ========================================================= */
+      function clearTimers() {
+        if (session.cooldownTimer) {
+          clearInterval(session.cooldownTimer);
+          session.cooldownTimer = null;
+        }
+        if (session.liveTimerInterval) {
+          clearInterval(session.liveTimerInterval);
+          session.liveTimerInterval = null;
+        }
+      }
+
+      function beginSentenceSet() {
+        clearTimers();
+        session.sentenceIndex = 0;
+        session.sessionKeys = {};
+        session.totalKeystrokes = 0;
+        session.totalCorrect = 0;
+        session.totalMisses = 0;
+        session.accumulatedMs = 0;
+        session.startedAt = null;
+        session.lastSentenceStart = null;
+        session.finished = false;
+        resultsPanel.classList.remove('visible');
+
+        loadSentenceAtIndex(0);
+        updateLiveStats();
+        updateLiveKeyboard();
+
+        const cfg = getActiveProfile().settings;
+        if (cfg.cooldownEnabled) {
+          startCooldown(3);
+        } else {
+          unlockTyping();
+        }
+      }
+
+      function retrySameSentences() {
+        if (!session.sentences || session.sentences.length === 0) {
+          generateAndStartTest();
+          return;
+        }
+        beginSentenceSet();
+      }
+
+      function loadSentenceAtIndex(idx) {
+        session.sentenceIndex = idx;
+        session.targetText = session.sentences[idx] || '';
+        session.typedChars = [];
+        session.missedPositions = {};
+        renderTypingCharacters();
+        renderAlphabetCoverage();
+        updateStageMeta();
+      }
+
+      function updateStageMeta() {
+        const modeMap = {
+          pangram: 'Mode: Pangram (All 26 Letters)',
+          weakest: `Mode: Focus Letter '${session.focusLetter.toUpperCase()}'`,
+          standard: 'Mode: Standard AI',
+          custom: 'Mode: Custom Sentences'
+        };
+        stageModeLabel.textContent = modeMap[session.activeMode] || 'Mode: Practice';
+        stageSourceLabel.textContent = session.sourceLabel;
+        sentenceProgressLabel.textContent = `Sentence ${session.sentenceIndex + 1} / ${session.sentences.length}`;
+      }
+
+      function renderTypingCharacters() {
+        typingArena.innerHTML = '';
+        const text = session.targetText;
+        const cursor = session.typedChars.length;
+
+        for (let i = 0; i < text.length; i++) {
+          const span = document.createElement('span');
+          span.className = 'ch';
+          span.textContent = text[i];
+
+          if (i < cursor) {
+            if (session.typedChars[i] === text[i] && !session.missedPositions[i]) {
+              span.classList.add('typed-ok');
+            } else if (session.typedChars[i] === text[i] && session.missedPositions[i]) {
+              // Fixed via backspace, still gently show it was ok now
+              span.classList.add('typed-ok');
+            } else {
+              span.classList.add('typed-err');
+            }
+          } else if (i === cursor && !session.finished) {
+            span.classList.add('current');
+          }
+          typingArena.appendChild(span);
+        }
+      }
+
+      function renderAlphabetCoverage() {
+        if (session.activeMode !== 'pangram') {
+          alphabetStrip.style.display = 'none';
+          return;
+        }
+        alphabetStrip.style.display = 'flex';
+        const lower = session.targetText.toLowerCase();
+        alphabetStrip.innerHTML = '<span style="color:var(--text-secondary);margin-right:6px;">A–Z:</span>';
+        for (const ch of ALPHABET) {
+          const el = document.createElement('span');
+          const has = lower.includes(ch);
+          el.className = 'alpha-char ' + (has ? 'covered' : 'missing');
+          el.textContent = ch;
+          alphabetStrip.appendChild(el);
+        }
+      }
+
+      function startCooldown(seconds) {
+        session.cooldownRemaining = seconds;
+        typingArena.classList.add('cooldown-locked');
+        cooldownOverlay.classList.add('visible');
+        cooldownNumber.textContent = String(seconds);
+        cooldownLabel.textContent = `Get ready — test begins in ${seconds} second${seconds === 1 ? '' : 's'}`;
+
+        session.cooldownTimer = setInterval(() => {
+          session.cooldownRemaining -= 1;
+          if (session.cooldownRemaining <= 0) {
+            unlockTyping();
+          } else {
+            cooldownNumber.textContent = String(session.cooldownRemaining);
+            cooldownLabel.textContent = `Get ready — test begins in ${session.cooldownRemaining} second${session.cooldownRemaining === 1 ? '' : 's'}`;
+          }
+        }, 1000);
+      }
+
+      function unlockTyping() {
+        if (session.cooldownTimer) {
+          clearInterval(session.cooldownTimer);
+          session.cooldownTimer = null;
+        }
+        session.cooldownRemaining = 0;
+        typingArena.classList.remove('cooldown-locked');
+        cooldownOverlay.classList.remove('visible');
+        focusTypingStage();
+      }
+
+      function focusTypingStage() {
+        if (currentView === 'practice' && !$('settingsModal').classList.contains('open')) {
+          stageWrapper.classList.add('focused');
+          hiddenTyper.focus({ preventScroll: true });
+        }
+      }
+
+      function startLiveTimerIfNeeded() {
+        if (!session.startedAt) {
+          session.startedAt = performance.now();
+          session.lastSentenceStart = session.startedAt;
+          session.liveTimerInterval = setInterval(updateLiveStats, 100);
+        }
+      }
+
+      function getElapsedMs() {
+        if (!session.startedAt) return session.accumulatedMs;
+        return session.accumulatedMs + (performance.now() - session.lastSentenceStart);
+      }
+
+      function computeMetrics() {
+        const ms = Math.max(250, getElapsedMs());
+        const minutes = ms / 60000;
+        const grossWpm = (session.totalKeystrokes / 5) / minutes;
+        const netWpm = Math.max(0, ((session.totalKeystrokes - session.totalMisses) / 5) / minutes);
+        const acc = session.totalKeystrokes > 0
+          ? (session.totalCorrect / session.totalKeystrokes) * 100
+          : 100;
+        return {
+          ms,
+          wpm: Math.round(netWpm),
+          rawWpm: Math.round(grossWpm),
+          accuracy: Math.max(0, Math.min(100, Math.round(acc)))
+        };
+      }
+
+      function updateLiveStats() {
+        const m = session.startedAt ? computeMetrics() : { ms: 0, wpm: 0, rawWpm: 0, accuracy: 100 };
+        liveWpm.textContent = String(m.wpm);
+        liveRawWpm.textContent = String(m.rawWpm);
+        liveAcc.textContent = m.accuracy + '%';
+        liveTime.textContent = (m.ms / 1000).toFixed(1) + 's';
+        liveMisses.textContent = String(session.totalMisses);
+      }
+
+      function recordKeyAttempt(expectedChar, isHit) {
+        const key = normalizeKey(expectedChar);
+        if (!key) return;
+        const profile = getActiveProfile();
+
+        // Update current session stats
+        if (!session.sessionKeys[key]) {
+          session.sessionKeys[key] = { attempts: 0, misses: 0 };
+        }
+        session.sessionKeys[key].attempts += 1;
+        if (!isHit) session.sessionKeys[key].misses += 1;
+
+        // Update persistent cumulative heatmap stats (NEVER resets between tests)
+        if (!profile.cumulativeKeys[key]) {
+          profile.cumulativeKeys[key] = { attempts: 0, misses: 0 };
+        }
+        profile.cumulativeKeys[key].attempts += 1;
+        if (!isHit) profile.cumulativeKeys[key].misses += 1;
+      }
+
+      function handleTypedCharacter(ch) {
+        if (session.finished || session.isGenerating || session.cooldownRemaining > 0) return;
+
+        const target = session.targetText;
+        const idx = session.typedChars.length;
+        if (idx >= target.length) return;
+
+        startLiveTimerIfNeeded();
+
+        const expected = target[idx];
+        const isHit = ch === expected;
+
+        session.totalKeystrokes += 1;
+        if (isHit) {
+          session.totalCorrect += 1;
+        } else {
+          session.totalMisses += 1;
+          session.missedPositions[idx] = true;
+        }
+
+        recordKeyAttempt(expected, isHit);
+        session.typedChars.push(ch);
+
+        // Play ASMR sound
+        const cfg = getActiveProfile().settings;
+        if (cfg.soundEnabled) {
+          const soundType = !isHit ? 'miss' : (ch === ' ' ? 'space' : 'normal');
+          audioEngine.playKey(soundType, cfg.soundProfile, cfg.soundVolume);
+        }
+
+        flashLiveKey(ch, isHit);
+        renderTypingCharacters();
+        updateLiveStats();
+        updateLiveKeyboard();
+
+        // Check sentence completion
+        if (session.typedChars.length >= target.length) {
+          if (session.sentenceIndex + 1 < session.sentences.length) {
+            // Pause timer briefly across sentence transition
+            session.accumulatedMs += performance.now() - session.lastSentenceStart;
+            session.lastSentenceStart = performance.now();
+            loadSentenceAtIndex(session.sentenceIndex + 1);
+            updateLiveKeyboard();
+          } else {
+            finishTestSession();
+          }
+        }
+      }
+
+      function handleBackspace() {
+        if (session.finished || session.isGenerating || session.cooldownRemaining > 0) return;
+        if (session.typedChars.length === 0) return;
+        session.typedChars.pop();
+
+        const cfg = getActiveProfile().settings;
+        if (cfg.soundEnabled) {
+          audioEngine.playKey('backspace', cfg.soundProfile, cfg.soundVolume);
+        }
+        flashLiveKey('backspace', true);
+        renderTypingCharacters();
+        updateLiveKeyboard();
+      }
+
+      function finishTestSession() {
+        if (session.finished) return;
+        session.finished = true;
+        clearTimers();
+
+        const m = computeMetrics();
+        const profile = getActiveProfile();
+        const now = new Date();
+        const dateKey = now.toISOString().slice(0, 10);
+
+        // Build missed keys summary for this session
+        const missedEntries = Object.entries(session.sessionKeys)
+          .filter(([, st]) => st.misses > 0)
+          .map(([k, st]) => ({
+            key: k,
+            misses: st.misses,
+            attempts: st.attempts,
+            pct: Math.round((st.misses / st.attempts) * 100)
+          }))
+          .sort((a, b) => b.pct - a.pct || b.misses - a.misses);
+
+        const sessionRecord = {
+          id: 'sess-' + Date.now(),
+          timestamp: now.toISOString(),
+          dateKey,
+          mode: session.activeMode,
+          sentenceCount: session.sentences.length,
+          wpm: m.wpm,
+          rawWpm: m.rawWpm,
+          accuracy: m.accuracy,
+          durationSec: Number((m.ms / 1000).toFixed(1)),
+          totalChars: session.totalKeystrokes,
+          missedKeys: missedEntries.slice(0, 6)
+        };
+
+        profile.sessions.push(sessionRecord);
+        saveAppState();
+
+        // Update UI results
+        liveWpm.textContent = String(m.wpm);
+        liveRawWpm.textContent = String(m.rawWpm);
+        liveAcc.textContent = m.accuracy + '%';
+        liveTime.textContent = (m.ms / 1000).toFixed(1) + 's';
+
+        resWpm.textContent = m.wpm + ' WPM';
+        resRawWpm.textContent = m.rawWpm + ' WPM';
+        resAcc.textContent = m.accuracy + '%';
+        resDur.textContent = `${(m.ms / 1000).toFixed(1)}s · ${session.totalKeystrokes} chars`;
+
+        resMissedKeysList.innerHTML = '';
+        if (missedEntries.length === 0) {
+          resMissedKeysList.innerHTML = '<span style="color:var(--ok);font-size:0.9rem;">Zero missed keys — spotless run.</span>';
+        } else {
+          for (const item of missedEntries) {
+            const box = document.createElement('div');
+            box.className = 'missed-key-item';
+            const displayKey = item.key === ' ' ? 'Space' : item.key.toUpperCase();
+            box.innerHTML = `<span class="missed-key-char">${escapeHtml(displayKey)}</span><span>${item.misses} miss${item.misses > 1 ? 'es' : ''} (${item.pct}%)</span>`;
+            resMissedKeysList.appendChild(box);
+          }
+        }
+
+        const weak = getWeakestLetter(profile);
+        $('resDrillWeakBtn').textContent = `Drill '${weak.letter.toUpperCase()}'`;
+        resultSummarySub.textContent = `Saved to "${profile.name}". Cumulative heatmap updated.`;
+        resultsPanel.classList.add('visible');
+
+        refreshWeakestButtonLabels();
+        updateLiveKeyboard();
+      }
+
+      /* =========================================================
+         9. ANALYTICS, PROGRESS GRAPH & TABLES
+      ========================================================= */
+      function renderProgressView() {
+        const profile = getActiveProfile();
+        const sessions = profile.sessions || [];
+        $('progressProfileSub').textContent = `Profile: ${profile.name} · Cumulative stats across all sessions`;
+
+        // KPIs
+        if (sessions.length === 0) {
+          $('kpiAvgWpm').textContent = '0 WPM';
+          $('kpiSessionsCount').textContent = '0 sessions logged';
+          $('kpiBestWpm').textContent = '0 WPM';
+          $('kpiBestDate').textContent = 'Complete a test to track';
+          $('kpiAvgAcc').textContent = '0%';
+          $('kpiTotalChars').textContent = '0 characters typed';
+        } else {
+          const avgWpm = Math.round(sessions.reduce((s, x) => s + x.wpm, 0) / sessions.length);
+          const best = sessions.reduce((b, x) => (x.wpm > b.wpm ? x : b), sessions[0]);
+          const avgAcc = Math.round(sessions.reduce((s, x) => s + x.accuracy, 0) / sessions.length);
+          const totalChars = sessions.reduce((s, x) => s + (x.totalChars || 0), 0);
+
+          $('kpiAvgWpm').textContent = `${avgWpm} WPM`;
+          $('kpiSessionsCount').textContent = `${sessions.length} session${sessions.length === 1 ? '' : 's'} logged`;
+          $('kpiBestWpm').textContent = `${best.wpm} WPM`;
+          $('kpiBestDate').textContent = `On ${best.dateKey} (${best.accuracy}% acc)`;
+          $('kpiAvgAcc').textContent = `${avgAcc}%`;
+          $('kpiTotalChars').textContent = `${totalChars.toLocaleString()} characters typed`;
+        }
+
+        const todayKey = new Date().toISOString().slice(0, 10);
+        const todaySessions = sessions.filter(s => s.dateKey === todayKey);
+        $('kpiTodaySessions').textContent = `${todaySessions.length} test${todaySessions.length === 1 ? '' : 's'}`;
+        if (todaySessions.length > 0) {
+          const tWpm = Math.round(todaySessions.reduce((s, x) => s + x.wpm, 0) / todaySessions.length);
+          const tAcc = Math.round(todaySessions.reduce((s, x) => s + x.accuracy, 0) / todaySessions.length);
+          $('kpiTodayAvg').textContent = `Today avg: ${tWpm} WPM · ${tAcc}%`;
+        } else {
+          $('kpiTodayAvg').textContent = 'No sessions completed today';
+        }
+
+        renderProgressChart(sessions);
+        updateCumulativeKeyboard();
+        renderDailyAndStruggleTables(profile);
+      }
+
+      function renderProgressChart(allSessions) {
+        const svg = $('progressChartSvg');
+        const tooltip = $('chartTooltip');
+        tooltip.style.display = 'none';
+
+        let data = [...allSessions];
+        const todayKey = new Date().toISOString().slice(0, 10);
+        if (chartRange === 'today') {
+          data = data.filter(s => s.dateKey === todayKey);
+        } else if (chartRange === 'recent') {
+          data = data.slice(-20);
+        }
+
+        if (data.length === 0) {
+          svg.innerHTML = `
+            <text x="50%" y="48%" text-anchor="middle" fill="#94A3B8" font-size="14" font-family="Plus Jakarta Sans, sans-serif">
+              No typing sessions in this range yet. Complete a test in Practice to plot your speed and accuracy.
+            </text>`;
+          return;
+        }
+
+        const width = Math.max(600, svg.clientWidth || 900);
+        const height = 280;
+        const pad = { top: 22, right: 54, bottom: 34, left: 48 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        const maxWpm = Math.max(60, Math.ceil(Math.max(...data.map(d => d.wpm)) / 20) * 20 + 10);
+        const minAcc = Math.max(0, Math.min(80, Math.floor(Math.min(...data.map(d => d.accuracy)) / 10) * 10 - 5));
+
+        const xFor = i => data.length === 1 ? pad.left + plotW / 2 : pad.left + (i / (data.length - 1)) * plotW;
+        const yWpm = v => pad.top + plotH - (v / maxWpm) * plotH;
+        const yAcc = v => pad.top + plotH - ((v - minAcc) / (100 - minAcc)) * plotH;
+
+        let gridHtml = '';
+        for (let step = 0; step <= 4; step++) {
+          const y = pad.top + (step / 4) * plotH;
+          const wpmTick = Math.round(maxWpm * (1 - step / 4));
+          const accTick = Math.round(minAcc + (100 - minAcc) * (1 - step / 4));
+          gridHtml += `
+            <line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            <text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" fill="#94A3B8" font-size="11" font-family="JetBrains Mono, monospace">${wpmTick}</text>
+            <text x="${width - pad.right + 10}" y="${y + 4}" text-anchor="start" fill="#34D399" font-size="11" font-family="JetBrains Mono, monospace">${accTick}%</text>
+          `;
+        }
+
+        const wpmPoints = data.map((d, i) => `${xFor(i).toFixed(1)},${yWpm(d.wpm).toFixed(1)}`);
+        const accPoints = data.map((d, i) => `${xFor(i).toFixed(1)},${yAcc(d.accuracy).toFixed(1)}`);
+
+        const areaPath = `M ${xFor(0).toFixed(1)},${(pad.top + plotH).toFixed(1)} L ${wpmPoints.join(' L ')} L ${xFor(data.length - 1).toFixed(1)},${(pad.top + plotH).toFixed(1)} Z`;
+
+        let dotsHtml = '';
+        data.forEach((d, i) => {
+          const cx = xFor(i).toFixed(1);
+          const cyW = yWpm(d.wpm).toFixed(1);
+          const cyA = yAcc(d.accuracy).toFixed(1);
+          dotsHtml += `
+            <circle cx="${cx}" cy="${cyA}" r="3.5" fill="#34D399" />
+            <circle cx="${cx}" cy="${cyW}" r="4" fill="#3B82F6" />
+            <rect class="chart-hit" data-idx="${i}" x="${Number(cx) - 14}" y="${pad.top}" width="28" height="${plotH}" fill="transparent" style="cursor:pointer;" />
+          `;
+        });
+
+        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="wpmFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          ${gridHtml}
+          <path d="${areaPath}" fill="url(#wpmFill)" />
+          <polyline fill="none" stroke="#34D399" stroke-width="2" stroke-dasharray="4 3" points="${accPoints.join(' ')}" />
+          <polyline fill="none" stroke="#3B82F6" stroke-width="2.5" points="${wpmPoints.join(' ')}" />
+          ${dotsHtml}
+          <text x="${pad.left}" y="${height - 8}" fill="#64748B" font-size="11" font-family="JetBrains Mono, monospace">${data[0].dateKey}</text>
+          <text x="${width - pad.right}" y="${height - 8}" text-anchor="end" fill="#64748B" font-size="11" font-family="JetBrains Mono, monospace">${data[data.length - 1].dateKey}</text>
+        `;
+
+        svg.querySelectorAll('.chart-hit').forEach(rect => {
+          rect.addEventListener('mouseenter', e => {
+            const idx = Number(rect.dataset.idx);
+            const d = data[idx];
+            const t = new Date(d.timestamp);
+            tooltip.innerHTML = `
+              <div style="font-weight:600;margin-bottom:3px;">${d.dateKey} · ${t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+              <div class="tabular" style="color:var(--accent);">Speed: ${d.wpm} WPM (Raw ${d.rawWpm})</div>
+              <div class="tabular" style="color:var(--ok);">Accuracy: ${d.accuracy}%</div>
+              <div style="color:var(--text-secondary);">Mode: ${escapeHtml(d.mode)} (${d.sentenceCount} sent.)</div>
+            `;
+            tooltip.style.display = 'block';
+            const wrapRect = $('progressChartWrap').getBoundingClientRect();
+            const rRect = rect.getBoundingClientRect();
+            const left = Math.min(wrapRect.width - 190, Math.max(8, rRect.left - wrapRect.left + 12));
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = '12px';
+          });
+          rect.addEventListener('mouseleave', () => {
+            tooltip.style.display = 'none';
+          });
+        });
+      }
+
+      function renderDailyAndStruggleTables(profile) {
+        const sessions = profile.sessions || [];
+
+        // Daily aggregation
+        const byDate = {};
+        for (const s of sessions) {
+          if (!byDate[s.dateKey]) {
+            byDate[s.dateKey] = { count: 0, wpmSum: 0, bestWpm: 0, accSum: 0 };
+          }
+          byDate[s.dateKey].count += 1;
+          byDate[s.dateKey].wpmSum += s.wpm;
+          byDate[s.dateKey].bestWpm = Math.max(byDate[s.dateKey].bestWpm, s.wpm);
+          byDate[s.dateKey].accSum += s.accuracy;
+        }
+        const dayRows = Object.entries(byDate).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14);
+        const dailyBody = $('dailyTableBody');
+        if (dayRows.length === 0) {
+          dailyBody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);text-align:center;">No daily records yet.</td></tr>';
+        } else {
+          dailyBody.innerHTML = dayRows.map(([date, d]) => `
+            <tr>
+              <td class="tabular">${date}</td>
+              <td class="num">${d.count}</td>
+              <td class="num">${Math.round(d.wpmSum / d.count)}</td>
+              <td class="num">${d.bestWpm}</td>
+              <td class="num">${Math.round(d.accSum / d.count)}%</td>
+            </tr>
+          `).join('');
+        }
+
+        // Struggled letters
+        const struggleRows = ALPHABET
+          .map(ch => {
+            const st = profile.cumulativeKeys[ch];
+            if (!st || st.attempts === 0) return null;
+            return { ch, misses: st.misses, attempts: st.attempts, rate: (st.misses / st.attempts) * 100 };
+          })
+          .filter(x => x && x.misses > 0)
+          .sort((a, b) => b.rate - a.rate || b.misses - a.misses)
+          .slice(0, 10);
+
+        const struggleBody = $('struggleTableBody');
+        if (struggleRows.length === 0) {
+          struggleBody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);text-align:center;">No missed letters recorded yet.</td></tr>';
+        } else {
+          struggleBody.innerHTML = struggleRows.map(r => `
+            <tr>
+              <td class="tabular" style="font-weight:700;color:var(--accent);">${r.ch.toUpperCase()}</td>
+              <td class="num">${r.misses}</td>
+              <td class="num">${r.attempts}</td>
+              <td class="num">${r.rate.toFixed(1)}%</td>
+            </tr>
+          `).join('');
+        }
+
+        // Recent sessions
+        const sessBody = $('sessionsTableBody');
+        const recent = [...sessions].reverse().slice(0, 20);
+        if (recent.length === 0) {
+          sessBody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Complete your first typing test to see session history.</td></tr>';
+        } else {
+          sessBody.innerHTML = recent.map(s => {
+            const t = new Date(s.timestamp);
+            const timeStr = `${s.dateKey} ${t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            const missedStr = (s.missedKeys && s.missedKeys.length > 0)
+              ? s.missedKeys.slice(0, 4).map(m => `${m.key === ' ' ? 'Space' : m.key.toUpperCase()} (${m.pct}%)`).join(', ')
+              : 'None';
+            return `
+              <tr>
+                <td class="tabular">${timeStr}</td>
+                <td>${escapeHtml(capitalize(s.mode))}</td>
+                <td class="num">${s.sentenceCount}</td>
+                <td class="num">${s.wpm}</td>
+                <td class="num">${s.accuracy}%</td>
+                <td style="color:var(--text-secondary);">${escapeHtml(missedStr)}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      /* =========================================================
+         10. CUSTOM TEXT & USER PROFILES VIEWS
+      ========================================================= */
+      function renderCustomView() {
+        const profile = getActiveProfile();
+        const ta = $('customTextarea');
+        ta.value = profile.customText || '';
+        updateCustomLineCount();
+
+        const listEl = $('savedCustomSetsList');
+        const sets = profile.savedCustomSets || [];
+        if (sets.length === 0) {
+          listEl.innerHTML = '<div class="empty-state"><p>No saved custom sets yet.</p></div>';
+          return;
+        }
+        listEl.innerHTML = '';
+        for (const set of sets) {
+          const lineCount = set.lines.split(/\r?\n/).filter(x => x.trim()).length;
+          const row = document.createElement('div');
+          row.className = 'profile-row';
+          row.innerHTML = `
+            <div>
+              <div style="font-weight:600;">${escapeHtml(set.name)}</div>
+              <div class="helper-text">${lineCount} sentence${lineCount === 1 ? '' : 's'}</div>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-secondary" data-load-set="${set.id}">Load</button>
+              <button type="button" class="btn btn-ghost" data-del-set="${set.id}">Delete</button>
+            </div>
+          `;
+          row.querySelector('[data-load-set]').addEventListener('click', () => {
+            ta.value = set.lines;
+            profile.customText = set.lines;
+            saveAppState();
+            updateCustomLineCount();
+          });
+          row.querySelector('[data-del-set]').addEventListener('click', () => {
+            profile.savedCustomSets = profile.savedCustomSets.filter(x => x.id !== set.id);
+            saveAppState();
+            renderCustomView();
+          });
+          listEl.appendChild(row);
+        }
+      }
+
+      function updateCustomLineCount() {
+        const lines = $('customTextarea').value.split(/\r?\n/).filter(l => l.trim().length > 0);
+        $('customLineCount').textContent = `${lines.length} sentence${lines.length === 1 ? '' : 's'} detected`;
+      }
+
+      function renderProfilesView() {
+        const active = getActiveProfile();
+        const listEl = $('profilesList');
+        listEl.innerHTML = '';
+
+        for (const p of appState.profiles) {
+          const isCurrent = p.id === active.id;
+          const weak = getWeakestLetter(p);
+          const avgWpm = p.sessions.length > 0
+            ? Math.round(p.sessions.reduce((s, x) => s + x.wpm, 0) / p.sessions.length)
+            : 0;
+
+          const row = document.createElement('div');
+          row.className = 'profile-row';
+          row.innerHTML = `
+            <div>
+              <div style="font-weight:600;display:flex;align-items:center;gap:10px;">
+                <span>${escapeHtml(p.name)}</span>
+                ${isCurrent ? '<span style="color:var(--accent);font-size:0.8rem;">· Active</span>' : ''}
+              </div>
+              <div class="helper-text tabular">
+                ${p.sessions.length} sessions · Avg ${avgWpm} WPM · ${weak.hasData ? `Weakest: ${weak.letter.toUpperCase()} (${weak.ratePct}%)` : 'No misses yet'}
+              </div>
+            </div>
+            <div class="toolbar-group">
+              ${isCurrent ? '' : `<button type="button" class="btn btn-secondary" data-switch="${p.id}">Switch</button>`}
+              <button type="button" class="btn btn-ghost" data-rename="${p.id}">Rename</button>
+              ${appState.profiles.length > 1 ? `<button type="button" class="btn btn-danger" data-delete="${p.id}">Delete</button>` : ''}
+            </div>
+          `;
+
+          const sw = row.querySelector('[data-switch]');
+          if (sw) {
+            sw.addEventListener('click', () => switchProfile(p.id));
+          }
+          row.querySelector('[data-rename]').addEventListener('click', () => {
+            const titleEl = row.querySelector('div > div');
+            const existingInput = row.querySelector('.inline-rename-input');
+            if (existingInput) return;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'input inline-rename-input';
+            input.value = p.name;
+            input.maxLength = 40;
+            input.style.width = '200px';
+            input.style.padding = '5px 8px';
+            titleEl.innerHTML = '';
+            titleEl.appendChild(input);
+            input.focus();
+            input.select();
+
+            const commit = () => {
+              const val = input.value.trim();
+              if (val) p.name = val.slice(0, 40);
+              saveAppState();
+              syncProfileUi();
+              renderProfilesView();
+            };
+            input.addEventListener('blur', commit);
+            input.addEventListener('keydown', ev => {
+              if (ev.key === 'Enter') commit();
+              if (ev.key === 'Escape') renderProfilesView();
+            });
+          });
+          const del = row.querySelector('[data-delete]');
+          if (del) {
+            del.addEventListener('click', () => {
+              appState.profiles = appState.profiles.filter(x => x.id !== p.id);
+              if (appState.activeProfileId === p.id) {
+                appState.activeProfileId = appState.profiles[0].id;
+                syncProfileUi();
+                generateAndStartTest();
+              }
+              saveAppState();
+              renderProfilesView();
+            });
+          }
+
+          listEl.appendChild(row);
+        }
+      }
+
+      function switchProfile(profileId) {
+        appState.activeProfileId = profileId;
+        saveAppState();
+        syncProfileUi();
+        renderProfilesView();
+        generateAndStartTest();
+      }
+
+      function exportActiveProfileJson() {
+        const profile = getActiveProfile();
+        const payload = JSON.stringify({ zenderbyteProfileExport: 1, exportedAt: new Date().toISOString(), profile }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `zenderbyte-speedtypist-${profile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function importProfileJsonFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const imported = parsed.profile || parsed;
+            if (!imported || typeof imported.name !== 'string' || !imported.cumulativeKeys) {
+              throw new Error('Invalid ZENDERBYTE SpeedTypist profile JSON format.');
+            }
+            const newId = 'profile-' + Date.now();
+            const merged = Object.assign(defaultProfile(newId, imported.name), imported, { id: newId });
+            appState.profiles.push(merged);
+            appState.activeProfileId = newId;
+            saveAppState();
+            syncProfileUi();
+            renderProfilesView();
+            if (currentView === 'progress') renderProgressView();
+            showProfileNote(`Loaded profile "${merged.name}" with ${merged.sessions.length} sessions.`, true);
+          } catch (err) {
+            showProfileNote(`Import failed: ${err.message}`, false);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function showProfileNote(msg, ok) {
+        const el = $('profileStatusNote');
+        el.style.display = 'block';
+        el.className = 'status-note ' + (ok ? 'ok' : 'err');
+        el.textContent = msg;
+      }
+
+      /* =========================================================
+         11. SETTINGS MODAL & OLLAMA DIAGNOSTICS
+      ========================================================= */
+      function getProfileCustomSounds(profile) {
+        if (profile.customSounds && profile.customSounds.length > 0) {
+          return profile.customSounds;
+        }
+        return sessionCustomSoundsFallback;
+      }
+
+      function renderCustomSoundsList() {
+        const profile = getActiveProfile();
+        const list = getProfileCustomSounds(profile);
+        const container = $('customSoundFilesList');
+        const quickCount = $('quickCustomCountLabel');
+        const hintEl = $('customSoundsHint');
+
+        if (list.length === 0) {
+          container.innerHTML = '';
+          quickCount.textContent = 'No custom audio files';
+          hintEl.textContent = 'When multiple sound files are uploaded, each keypress plays a natural variation from your pack.';
+          return;
+        }
+
+        quickCount.textContent = `${list.length} custom sound${list.length === 1 ? '' : 's'} ready`;
+        hintEl.textContent = `${list.length} custom sound file${list.length === 1 ? '' : 's'} active. Slide to 4 (Custom Audio) to use them.`;
+
+        container.innerHTML = '';
+        for (const item of list) {
+          const row = document.createElement('div');
+          row.className = 'sound-file-item';
+          row.innerHTML = `
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.name)}</span>
+            <div class="toolbar-group" style="gap:6px;">
+              <button type="button" class="btn btn-ghost" data-preview-sound="${item.id}" style="min-height:28px;padding:4px 10px;font-size:0.78rem;">Play</button>
+              <button type="button" class="btn btn-danger" data-remove-sound="${item.id}" style="min-height:28px;padding:4px 10px;font-size:0.78rem;">Remove</button>
+            </div>
+          `;
+          row.querySelector('[data-preview-sound]').addEventListener('click', () => {
+            const idx = audioEngine.customBuffers.findIndex(b => b.id === item.id);
+            if (idx >= 0) {
+              const b = audioEngine.customBuffers[idx];
+              const a = b.audioPool[0];
+              a.currentTime = 0;
+              a.volume = Math.max(0, Math.min(1, Number($('soundVolumeSlider').value) / 100));
+              a.play().catch(() => {});
+            }
+          });
+          row.querySelector('[data-remove-sound]').addEventListener('click', () => {
+            profile.customSounds = (profile.customSounds || []).filter(x => x.id !== item.id);
+            sessionCustomSoundsFallback = sessionCustomSoundsFallback.filter(x => x.id !== item.id);
+            saveAppState();
+            audioEngine.loadCustomSounds(getProfileCustomSounds(profile));
+            renderCustomSoundsList();
+          });
+          container.appendChild(row);
+        }
+      }
+
+      async function handleSoundFilesUpload(fileList) {
+        const files = Array.from(fileList || []).filter(f => f.type.startsWith('audio/') || /\.(wav|mp3|ogg|m4a|flac|aac|webm)$/i.test(f.name));
+        if (files.length === 0) return;
+
+        const profile = getActiveProfile();
+        const readAsDataUrl = file => new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        const added = [];
+        let totalChars = JSON.stringify(profile.customSounds || []).length;
+        let overflowed = false;
+
+        for (const f of files) {
+          try {
+            const dataUrl = await readAsDataUrl(f);
+            const item = { id: 'snd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name, dataUrl };
+            added.push(item);
+            totalChars += dataUrl.length;
+          } catch (_) {}
+        }
+
+        if (added.length === 0) return;
+
+        if (totalChars < 2800000) {
+          profile.customSounds = [...(profile.customSounds || []), ...added];
+          saveAppState();
+        } else {
+          // Keep large sound packs active in memory for this session without overflowing localStorage
+          sessionCustomSoundsFallback = [...getProfileCustomSounds(profile), ...added];
+          overflowed = true;
+        }
+
+        profile.settings.soundProfile = 'custom';
+        profile.settings.soundEnabled = true;
+        saveAppState();
+
+        await audioEngine.loadCustomSounds(getProfileCustomSounds(profile));
+        syncProfileUi();
+        renderCustomSoundsList();
+
+        if ($('settingsModal').classList.contains('open')) {
+          const idx = soundProfileIndex('custom');
+          $('soundProfileSlider').value = String(idx);
+          $('settingsSoundNameLabel').textContent = SOUND_PROFILES[idx].label;
+          $('soundEnabledChk').checked = true;
+        }
+
+        if (overflowed) {
+          $('customSoundsHint').textContent = `Loaded ${added.length} large audio file(s) in session memory (too large for browser localStorage persistence, but active now).`;
+        }
+
+        audioEngine.playKey('normal', 'custom', profile.settings.soundVolume);
+      }
+
+      function openSettingsModal() {
+        const cfg = getActiveProfile().settings;
+        $('ollamaUrlInput').value = cfg.ollamaUrl;
+        $('ollamaModelInput').value = cfg.ollamaModel;
+        const pIdx = soundProfileIndex(cfg.soundProfile);
+        $('soundProfileSlider').value = String(pIdx);
+        $('settingsSoundNameLabel').textContent = SOUND_PROFILES[pIdx].label;
+        $('soundVolumeSlider').value = cfg.soundVolume;
+        $('soundVolumeLabel').textContent = cfg.soundVolume + '%';
+        $('soundEnabledChk').checked = cfg.soundEnabled;
+        $('cooldownEnabledChk').checked = cfg.cooldownEnabled;
+        $('strictPangramChk').checked = cfg.strictPangram;
+        $('offlineFallbackChk').checked = cfg.offlineFallback;
+        $('ollamaTestStatus').style.display = 'none';
+        renderCustomSoundsList();
+        $('settingsModal').classList.add('open');
+      }
+
+      function closeSettingsModal() {
+        $('settingsModal').classList.remove('open');
+        if (currentView === 'practice') {
+          focusTypingStage();
+        }
+      }
+
+      async function fetchInstalledModels() {
+        const baseUrl = ($('ollamaUrlInput').value || 'http://localhost:11434').replace(/\/+$/, '');
+        const statusEl = $('ollamaTestStatus');
+        statusEl.style.display = 'block';
+        statusEl.className = 'status-note';
+        statusEl.textContent = `Querying ${baseUrl}/api/tags...`;
+
+        try {
+          const res = await fetch(`${baseUrl}/api/tags`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const models = (data.models || []).map(m => m.name);
+          if (models.length === 0) {
+            statusEl.className = 'status-note err';
+            statusEl.textContent = 'Connected to Ollama, but no models are installed yet. Run "ollama pull llama2" locally.';
+            return;
+          }
+          const sel = $('installedModelsSelect');
+          sel.innerHTML = models.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+          $('installedModelsWrap').style.display = 'block';
+          const current = $('ollamaModelInput').value;
+          if (models.includes(current)) sel.value = current;
+          else $('ollamaModelInput').value = models[0];
+
+          statusEl.className = 'status-note ok';
+          statusEl.textContent = `Connected. Found ${models.length} local model${models.length === 1 ? '' : 's'}.`;
+        } catch (err) {
+          statusEl.className = 'status-note err';
+          statusEl.textContent = `Could not connect to ${baseUrl}. Ensure Ollama is running with CORS enabled: OLLAMA_ORIGINS="*" ollama serve`;
+        }
+      }
+
+      /* =========================================================
+         12. UI SYNC & EVENT WIRING
+      ========================================================= */
+      function refreshWeakestButtonLabels() {
+        const profile = getActiveProfile();
+        const weak = getWeakestLetter(profile);
+        const label = weak.hasData
+          ? `Drill '${weak.letter.toUpperCase()}' (${weak.ratePct}% miss)`
+          : `Drill Weakest ('${weak.letter.toUpperCase()}')`;
+        drillWeakestBtn.textContent = label;
+        $('heatmapDrillWeakBtn').textContent = label;
+      }
+
+      function syncProfileUi() {
+        const profile = getActiveProfile();
+        const cfg = profile.settings;
+
+        sentenceCountSlider.value = String(cfg.sentenceCount);
+        sentenceCountValue.textContent = String(cfg.sentenceCount);
+
+        const sIdx = soundProfileIndex(cfg.soundProfile);
+        $('quickSoundTypeSlider').value = String(sIdx);
+        $('quickSoundTypeLabel').textContent = SOUND_PROFILES[sIdx].label;
+        $('quickVolumeSlider').value = String(cfg.soundVolume);
+        $('quickVolumeValue').textContent = cfg.soundVolume + '%';
+
+        modeButtons.forEach(b => b.classList.toggle('active', b.dataset.mode === cfg.mode));
+        soundQuickToggle.textContent = `ASMR Sound: ${cfg.soundEnabled ? 'On' : 'Off'}`;
+        practiceSubtitle.textContent = `Active profile: ${profile.name} · Tab to retry same set, Shift+Tab for a new set`;
+
+        audioEngine.loadCustomSounds(getProfileCustomSounds(profile));
+        renderCustomSoundsList();
+        refreshWeakestButtonLabels();
+        updateCumulativeKeyboard();
+      }
+
+      function switchView(viewName) {
+        currentView = viewName;
+        navLinks.forEach(l => l.classList.toggle('active', l.dataset.view === viewName));
+        Object.entries(viewPanels).forEach(([k, el]) => {
+          el.classList.toggle('active', k === viewName);
+        });
+
+        if (viewName === 'progress') renderProgressView();
+        else if (viewName === 'custom') renderCustomView();
+        else if (viewName === 'profiles') renderProfilesView();
+        else if (viewName === 'practice') focusTypingStage();
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, ch => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[ch]);
+      }
+
+      // Navigation
+      navLinks.forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+      $('brandHome').addEventListener('click', e => {
+        e.preventDefault();
+        switchView('practice');
+      });
+
+      // Mode buttons
+      modeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const profile = getActiveProfile();
+          profile.settings.mode = btn.dataset.mode;
+          saveAppState();
+          syncProfileUi();
+          generateAndStartTest();
+        });
+      });
+
+      // Sentence count slider (1 to 6)
+      sentenceCountSlider.addEventListener('input', () => {
+        sentenceCountValue.textContent = sentenceCountSlider.value;
+      });
+      sentenceCountSlider.addEventListener('change', () => {
+        const profile = getActiveProfile();
+        profile.settings.sentenceCount = Number(sentenceCountSlider.value);
+        saveAppState();
+        generateAndStartTest();
+      });
+
+      // Drill Weakest Letter triggers
+      function launchWeakestDrill() {
+        const profile = getActiveProfile();
+        profile.settings.mode = 'weakest';
+        saveAppState();
+        syncProfileUi();
+        switchView('practice');
+        generateAndStartTest();
+      }
+      drillWeakestBtn.addEventListener('click', launchWeakestDrill);
+      $('resDrillWeakBtn').addEventListener('click', launchWeakestDrill);
+      $('heatmapDrillWeakBtn').addEventListener('click', launchWeakestDrill);
+
+      // Restart / New Set buttons
+      restartSameBtn.addEventListener('click', retrySameSentences);
+      $('resRetryBtn').addEventListener('click', retrySameSentences);
+      generateNewBtn.addEventListener('click', generateAndStartTest);
+      $('resNewBtn').addEventListener('click', generateAndStartTest);
+      skipCooldownBtn.addEventListener('click', unlockTyping);
+
+      soundQuickToggle.addEventListener('click', () => {
+        const profile = getActiveProfile();
+        profile.settings.soundEnabled = !profile.settings.soundEnabled;
+        saveAppState();
+        syncProfileUi();
+        if (profile.settings.soundEnabled) {
+          audioEngine.playKey('normal', profile.settings.soundProfile, profile.settings.soundVolume);
+        }
+      });
+
+      // Stage focus & keyboard typing capture
+      stageWrapper.addEventListener('click', focusTypingStage);
+      hiddenTyper.addEventListener('focus', () => stageWrapper.classList.add('focused'));
+      hiddenTyper.addEventListener('blur', () => stageWrapper.classList.remove('focused'));
+
+      // Handle mobile/IME input via hidden input fallback
+      hiddenTyper.addEventListener('input', e => {
+        const val = hiddenTyper.value;
+        hiddenTyper.value = '';
+        if (!val) return;
+        for (const ch of val) {
+          handleTypedCharacter(ch);
+        }
+      });
+
+      // Global keydown for desktop precision & Tab / Shift+Tab shortcuts
+      document.addEventListener('keydown', e => {
+        const modalOpen = $('settingsModal').classList.contains('open');
+        if (modalOpen) {
+          if (e.key === 'Escape') closeSettingsModal();
+          return;
+        }
+
+        if (currentView !== 'practice') return;
+
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        const isFormControl = (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') && document.activeElement !== hiddenTyper;
+        if (isFormControl) return;
+
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          if (e.shiftKey) {
+            generateAndStartTest();
+          } else {
+            retrySameSentences();
+          }
+          return;
+        }
+
+        if (e.key === 'Shift' || e.key === 'CapsLock' || e.key === 'Enter') {
+          const mapKey = e.key === 'Shift' ? (e.location === 2 ? 'rshift' : 'shift') : (e.key === 'CapsLock' ? 'caps' : 'enter');
+          flashLiveKey(mapKey, true);
+          return;
+        }
+
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          handleBackspace();
+          return;
+        }
+
+        if (e.key.length === 1) {
+          e.preventDefault();
+          handleTypedCharacter(e.key);
+        }
+      });
+
+      // Chart range controls
+      document.querySelectorAll('[data-range]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          chartRange = btn.dataset.range;
+          document.querySelectorAll('[data-range]').forEach(b => b.classList.toggle('active', b === btn));
+          renderProgressChart(getActiveProfile().sessions || []);
+        });
+      });
+
+      // Clear Heatmap button
+      $('resetHeatmapBtn').addEventListener('click', () => {
+        const profile = getActiveProfile();
+        profile.cumulativeKeys = {};
+        selectedHeatmapKey = null;
+        saveAppState();
+        renderProgressView();
+        refreshWeakestButtonLabels();
+      });
+
+      // Custom text view events
+      $('customTextarea').addEventListener('input', () => {
+        const profile = getActiveProfile();
+        profile.customText = $('customTextarea').value;
+        saveAppState();
+        updateCustomLineCount();
+      });
+
+      $('loadSampleCustomBtn').addEventListener('click', () => {
+        const profile = getActiveProfile();
+        profile.customText = FALLBACK_STANDARD.join('\n');
+        $('customTextarea').value = profile.customText;
+        saveAppState();
+        updateCustomLineCount();
+      });
+
+      $('saveCustomSetBtn').addEventListener('click', () => {
+        const text = $('customTextarea').value.trim();
+        if (!text) return;
+        const profile = getActiveProfile();
+        const rawName = $('customSetNameInput').value.trim();
+        const name = rawName || `Custom Set ${profile.savedCustomSets.length + 1}`;
+        profile.savedCustomSets.push({ id: 'set-' + Date.now(), name, lines: text });
+        $('customSetNameInput').value = '';
+        saveAppState();
+        renderCustomView();
+      });
+
+      $('practiceCustomBtn').addEventListener('click', () => {
+        const profile = getActiveProfile();
+        profile.customText = $('customTextarea').value;
+        profile.settings.mode = 'custom';
+        saveAppState();
+        syncProfileUi();
+        switchView('practice');
+        generateAndStartTest();
+      });
+
+      // Profiles view events
+      $('createProfileBtn').addEventListener('click', () => {
+        const name = $('newProfileNameInput').value.trim();
+        if (!name) {
+          showProfileNote('Please enter a profile name.', false);
+          return;
+        }
+        const p = defaultProfile('profile-' + Date.now(), name.slice(0, 40));
+        appState.profiles.push(p);
+        appState.activeProfileId = p.id;
+        $('newProfileNameInput').value = '';
+        saveAppState();
+        syncProfileUi();
+        renderProfilesView();
+        showProfileNote(`Created and switched to "${p.name}".`, true);
+        generateAndStartTest();
+      });
+
+      $('exportProfileBtn').addEventListener('click', exportActiveProfileJson);
+      $('exportProfileQuickBtn').addEventListener('click', exportActiveProfileJson);
+      $('importProfileInput').addEventListener('change', e => {
+        importProfileJsonFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      $('importProfileQuickInput').addEventListener('change', e => {
+        importProfileJsonFile(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      // Settings modal events
+      $('openSettingsBtn').addEventListener('click', openSettingsModal);
+      $('closeSettingsBtn').addEventListener('click', closeSettingsModal);
+      $('settingsModal').addEventListener('click', e => {
+        if (e.target === $('settingsModal')) closeSettingsModal();
+      });
+
+      $('installedModelsSelect').addEventListener('change', () => {
+        $('ollamaModelInput').value = $('installedModelsSelect').value;
+      });
+      $('fetchModelsBtn').addEventListener('click', fetchInstalledModels);
+      $('testOllamaBtn').addEventListener('click', fetchInstalledModels);
+
+      // Cozy Practice Dock Sound Slider, Volume Slider & Quick Upload
+      $('quickSoundTypeSlider').addEventListener('input', () => {
+        const idx = Number($('quickSoundTypeSlider').value);
+        const prof = SOUND_PROFILES[idx] || SOUND_PROFILES[0];
+        const profile = getActiveProfile();
+        profile.settings.soundProfile = prof.id;
+        $('quickSoundTypeLabel').textContent = prof.label;
+        saveAppState();
+        if (profile.settings.soundEnabled) {
+          audioEngine.playKey('normal', prof.id, profile.settings.soundVolume);
+        }
+      });
+
+      $('quickVolumeSlider').addEventListener('input', () => {
+        const vol = Number($('quickVolumeSlider').value);
+        const profile = getActiveProfile();
+        profile.settings.soundVolume = vol;
+        $('quickVolumeValue').textContent = vol + '%';
+        saveAppState();
+      });
+
+      $('quickVolumeSlider').addEventListener('change', () => {
+        const profile = getActiveProfile();
+        if (profile.settings.soundEnabled) {
+          audioEngine.playKey('normal', profile.settings.soundProfile, profile.settings.soundVolume);
+        }
+      });
+
+      $('quickSoundFilesInput').addEventListener('change', e => {
+        handleSoundFilesUpload(e.target.files);
+        e.target.value = '';
+      });
+
+      // Settings modal sound controls & drag-and-drop upload
+      $('soundProfileSlider').addEventListener('input', () => {
+        const idx = Number($('soundProfileSlider').value);
+        const prof = SOUND_PROFILES[idx] || SOUND_PROFILES[0];
+        $('settingsSoundNameLabel').textContent = prof.label;
+        audioEngine.playKey('normal', prof.id, Number($('soundVolumeSlider').value));
+      });
+
+      $('soundVolumeSlider').addEventListener('input', () => {
+        $('soundVolumeLabel').textContent = $('soundVolumeSlider').value + '%';
+      });
+
+      $('testSoundBtn').addEventListener('click', () => {
+        const idx = Number($('soundProfileSlider').value);
+        const prof = SOUND_PROFILES[idx] || SOUND_PROFILES[0];
+        audioEngine.playKey('normal', prof.id, Number($('soundVolumeSlider').value));
+      });
+
+      $('settingsSoundFilesInput').addEventListener('change', e => {
+        handleSoundFilesUpload(e.target.files);
+        e.target.value = '';
+      });
+
+      $('clearCustomSoundsBtn').addEventListener('click', () => {
+        const profile = getActiveProfile();
+        profile.customSounds = [];
+        sessionCustomSoundsFallback = [];
+        if (profile.settings.soundProfile === 'custom') {
+          profile.settings.soundProfile = 'creamy';
+        }
+        saveAppState();
+        audioEngine.loadCustomSounds([]);
+        syncProfileUi();
+        renderCustomSoundsList();
+        const pIdx = soundProfileIndex(profile.settings.soundProfile);
+        $('soundProfileSlider').value = String(pIdx);
+        $('settingsSoundNameLabel').textContent = SOUND_PROFILES[pIdx].label;
+      });
+
+      const soundDropzone = $('soundDropzone');
+      ['dragenter', 'dragover'].forEach(evt => {
+        soundDropzone.addEventListener(evt, e => {
+          e.preventDefault();
+          soundDropzone.classList.add('dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        soundDropzone.addEventListener(evt, e => {
+          e.preventDefault();
+          soundDropzone.classList.remove('dragover');
+        });
+      });
+      soundDropzone.addEventListener('drop', e => {
+        if (e.dataTransfer && e.dataTransfer.files) {
+          handleSoundFilesUpload(e.dataTransfer.files);
+        }
+      });
+
+      $('saveSettingsBtn').addEventListener('click', () => {
+        const profile = getActiveProfile();
+        const cfg = profile.settings;
+        cfg.ollamaUrl = ($('ollamaUrlInput').value || 'http://localhost:11434').trim();
+        cfg.ollamaModel = ($('ollamaModelInput').value || 'llama2').trim();
+        const idx = Number($('soundProfileSlider').value);
+        cfg.soundProfile = (SOUND_PROFILES[idx] || SOUND_PROFILES[0]).id;
+        cfg.soundVolume = Number($('soundVolumeSlider').value);
+        cfg.soundEnabled = $('soundEnabledChk').checked;
+        cfg.cooldownEnabled = $('cooldownEnabledChk').checked;
+        cfg.strictPangram = $('strictPangramChk').checked;
+        cfg.offlineFallback = $('offlineFallbackChk').checked;
+
+        saveAppState();
+        syncProfileUi();
+        closeSettingsModal();
+        generateAndStartTest();
+      });
+
+      // Unlock Web Audio on first user interaction anywhere in the page
+      ['pointerdown', 'mousedown', 'touchstart', 'keydown'].forEach(evtName => {
+        document.addEventListener(evtName, () => {
+          audioEngine.unlock();
+        }, { passive: true });
+      });
+
+      /* =========================================================
+         13. INITIAL BOOT
+      ========================================================= */
+      buildKeyboardDom(liveKeyboardEl, false);
+      buildKeyboardDom(cumulativeKeyboardEl, true);
+      syncProfileUi();
+      generateAndStartTest();
+    })();
+  </script>
+</body>
+</html>
